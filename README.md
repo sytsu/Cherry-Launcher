@@ -1,66 +1,30 @@
 <div align="center">
-  <img src="Natives/Assets.xcassets/AppIcon-Light.appiconset/1024x1024.png" alt="Air Icon" width="120" style="border-radius: 24px;">
+  <img src="Natives/Assets.xcassets/AppIcon-Light.appiconset/1024x1024.png" alt="Cherry Launcher icon" width="120">
 </div>
 
-<h1 align="center">Air</h1>
-<p align="center"><sub>Amethyst iOS Remastered</sub></p>
+<h1 align="center">Cherry Launcher</h1>
 
-<div align="center">
-  <img alt="Build Status" src="https://github.com/herbrine8403/Amethyst-iOS-MyRemastered/actions/workflows/development.yml/badge.svg?branch=main">
-  <img alt="Downloads" src="https://img.shields.io/github/downloads/herbrine8403/Amethyst-iOS-MyRemastered/total?label=Downloads&style=flat">
-  <img alt="Release" src="https://img.shields.io/github/v/release/herbrine8403/Amethyst-iOS-MyRemastered?style=flat">
-  <img alt="License" src="https://img.shields.io/github/license/herbrine8403/Amethyst-iOS-MyRemastered?style=flat">
-  <a title="Crowdin" target="_blank" href="https://crowdin.com/project/amethyst-ios-remastered"><img alt="Crowdin" src="https://badges.crowdin.net/amethyst-ios-remastered/localized.svg">
-</div>
+Minecraft: Java Edition for iPhone and iPad. It is a fork of [Air](https://github.com/herbrine8403/Amethyst-iOS-MyRemastered), which is a fork of [Amethyst](https://github.com/AngelAuraMC/Amethyst-iOS). It keeps Air's features and brings back Amethyst's interface.
 
-<p align="center">
-  <a href="./README.md">English</a> | <a href="./README_CN.md">Chinese</a>
-</p>
+Cherry Launcher is unofficial. Please report its problems [here](https://github.com/sytsu/Cherry-Launcher/issues), not to Air or Amethyst.
 
-> [!IMPORTANT]
-> **This is the one and only official Air repository:** [herbrine8403/Amethyst-iOS-MyRemastered](https://github.com/herbrine8403/Amethyst-iOS-MyRemastered).
-> Beware of unofficial forks or mirror repositories using the "Air" name — always verify that the repository owner is [@herbrine8403](https://github.com/herbrine8403) and that the URL matches the link above.
+## What is different
 
----
+**From Air**
 
-A premium Minecraft: Java Edition launcher for iOS and iPadOS, rebuilt from the ground up on the official Amethyst project. It delivers a refined mobile experience with comprehensive mod management, intelligent renderer selection, and deep platform integration.
+- Amethyst's sidebar, News, Profiles and bottom Play bar replace the tab bar and the home page.
+- Mods, shaders, resource packs, data packs and worlds open from the profile they belong to.
+- Downloading Minecraft needs a Microsoft account that owns the game, or demo mode, as in Amethyst. Versions that are already installed still open with a local account.
 
----
+**From Amethyst**
 
-## Table of Contents
+- Downloads from Modrinth and CurseForge, and modpack import
+- Instances, multiplayer and an AI assistant
+- More renderers, with automatic choice of renderer and Java version
+- Minecraft 26.x support (experimental) and TouchController support
+- Download mirrors, custom wallpapers and mouse pointers
 
-- [Core Features](#core-features)
-- [Quick Start](#quick-start)
-  - [Device Requirements](#device-requirements)
-  - [Sideload Preparation](#sideload-preparation)
-  - [Installation](#installation)
-  - [Enabling JIT](#enabling-jit)
-- [Contributors](#contributors)
-- [Third-Party Components](#third-party-components)
-- [Sponsor](#sponsor)
-
-## Core Features
-
-- **Modern UI Redesign** -- The interface has been deeply refined for a contemporary, polished visual style.
-- **Resource Management & Downloads** -- Browse, enable, disable, and delete mods, shader packs, resource packs, and other assets, with integrated Modrinth and CurseForge download support.
-- **Modpack Import** -- Import ZIP-format modpacks directly from the launcher interface.
-- **Smart Download Sources** -- Switch between Mojang Official, BMCLAPI mirror, and other sources on the fly for optimal download speeds.
-- **Complete Chinese Localization** -- Fully translated interface with native-quality Chinese language support.
-- **Unrestricted Accounts** -- Local accounts, demo mode, and third-party authentication all supported; no Microsoft account required to download and play.
-- **Multi-Account** -- Seamlessly switch between Microsoft, local, and third-party authentication accounts.
-- **Auto Renderer Selection** -- Automatically chooses the optimal rendering backend (including MobileGlues, MoltenVK, and more) when set to Auto.
-- **Auto JVM Selection** -- Automatically selects the correct JVM version (Java 8, 17, 21, or 25) based on the game version.
-- **Minecraft 26.X Support** -- Experimental support for Minecraft 26.x.
-- **Custom Mouse Pointer** -- Customize the virtual mouse pointer skin in settings.
-- **Custom News URL** -- Configure a custom news feed URL for the launcher home screen.
-- **TouchController Support** -- Communicates with the TouchController mod via both UDP local proxy and XCFramework, delivering full touchscreen control on iOS.
-- **AI Integration** -- (In development) The goal is to enable AI to fully manage the launcher, including resource downloads and instance management.
-- **Custom App Icons** -- (In development)
-
-... and much more to explore!
-
-> [!NOTE]
-> There are no plans to port this remastered version to Android. The Android ecosystem already has excellent launchers such as [Zalith Launcher](https://github.com/ZalithLauncher/ZalithLauncher), [Fold Craft Launcher](https://github.com/FCL-Team/FoldCraftLauncher), and ShardLauncher. For the official Android version, visit [Amethyst-Android](https://github.com/AngelAuraMC/Amethyst-Android).
+The app keeps Air's bundle ID (`com.air-devs.air`), so installing it over Air replaces it and keeps its data.
 
 ## Quick Start
 
@@ -91,14 +55,14 @@ Prioritize tools that support permanent signing and automatic JIT enablement:
 <details>
 <summary><b>Official Release (TrollStore)</b></summary>
 
-1. Download the `.tipa` package from [Releases](https://github.com/herbrine8403/Amethyst-iOS-MyRemastered/releases).
+1. Download the `.tipa` package from [Releases](https://github.com/sytsu/Cherry-Launcher/releases).
 2. Open the file with TrollStore via the system share menu to complete installation.
 </details>
 
 <details>
 <summary><b>Official Release (AltStore / SideStore)</b></summary>
 
-1. Download the `.ipa` package from [Releases](https://github.com/herbrine8403/Amethyst-iOS-MyRemastered/releases).
+1. Download the `.ipa` package from [Releases](https://github.com/sytsu/Cherry-Launcher/releases).
 2. Import the IPA into your sideloading tool following its standard installation procedure.
 </details>
 
@@ -108,7 +72,7 @@ Prioritize tools that support permanent signing and automatic JIT enablement:
 > [!CAUTION]
 > Nightly builds may contain critical bugs including crashes and startup failures. Use only for development and testing purposes.
 
-1. Navigate to the [GitHub Actions](https://github.com/herbrine8403/Amethyst-iOS-MyRemastered/actions) page and download the latest IPA artifact.
+1. Navigate to the [GitHub Actions](https://github.com/sytsu/Cherry-Launcher/actions) page and download the latest IPA artifact.
 2. Import the IPA into your sideloading tool (AltStore, SideStore, etc.) to install.
 </details>
 
@@ -125,7 +89,11 @@ JIT (Just-In-Time compilation) is essential for smooth gameplay. Choose the appr
 | Jitterbug | Yes (without VPN) | Yes | No | Manual trigger required |
 | Jailbroken | No | No | Yes | System-level automatic support |
 
-## Contributors
+## Credits
+
+Almost all of this app is the work of [Air](https://github.com/herbrine8403/Amethyst-iOS-MyRemastered) by [@herbrine8403](https://github.com/herbrine8403) and of [Amethyst](https://github.com/AngelAuraMC/Amethyst-iOS) and PojavLauncher before it. To support Air, see its [sponsor links](https://github.com/herbrine8403/Amethyst-iOS-MyRemastered#sponsor).
+
+Air's contributors:
 
 - [@yitenchen123](https://github.com/yitenchen123) -- Project Maintainer
 - [@EternityQwQ](https://github.com/EternityQwQ) -- Add Metal Universal Mod support, allowing the launcher to use Metal for rendering Minecraft
@@ -133,10 +101,6 @@ JIT (Just-In-Time compilation) is essential for smooth gameplay. Choose the appr
 - [@WeiErLiTeo](https://github.com/WeiErLiTeo) -- Mod download integration, TouchController optimizations, and two-finger long-press keyboard trigger
 - [@Li2548](https://github.com/Li2548) -- Upstream synchronization
 - [@Gsjsjzhznsz](https://github.com/Gsjsjzhznsz) -- SDL3 presentation adaptations, Minecraft 26.3 black-screen (FBO0 heal blit) and resolution self-healing fixes, MobileGlues deadlock fix, Zink OpenGL bridge
-
-## About Translations
-
-If you would like to contribute translations for this project, please go to [Crowdin](https://crowdin.com/project/amethyst-ios-remastered).
 
 ## Third-Party Components
 
@@ -166,16 +130,6 @@ If you would like to contribute translations for this project, please go to [Cro
 
 Additional thanks to [MCHeads](https://mc-heads.net) for Minecraft avatar services, [Modrinth](https://modrinth.com) for mod distribution, and [BMCLAPI](https://bmclapidoc.bangbang93.com) for Minecraft download mirroring.
 
-## Sponsor
+## License
 
-If you find this project valuable, consider supporting development through [Ko-Fi](https://ko-fi.com/herbrine8403), [Afdian](https://afdian.com/a/herbrine8403), or [WeChat Reward Code](donate.png).
-
-## Star History
-
-<a href="https://www.star-history.com/?type=date&repos=herbrine8403%2FAmethyst-iOS-MyRemastered">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=herbrine8403/Amethyst-iOS-MyRemastered&type=date&theme=dark&legend=top-left&sealed_token=q1uFKbS7fO8owrcjy_kYTkCnnl8PNgHAgBSrWop8Y3ULDdvwOwDfORslSVVXABSTwrsdu14OM3fshRaNbXouxMU5IenXF0T5r5L6rxKIN2n29T6Fv4UYyA" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=herbrine8403/Amethyst-iOS-MyRemastered&type=date&legend=top-left&sealed_token=q1uFKbS7fO8owrcjy_kYTkCnnl8PNgHAgBSrWop8Y3ULDdvwOwDfORslSVVXABSTwrsdu14OM3fshRaNbXouxMU5IenXF0T5r5L6rxKIN2n29T6Fv4UYyA" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=herbrine8403/Amethyst-iOS-MyRemastered&type=date&legend=top-left&sealed_token=q1uFKbS7fO8owrcjy_kYTkCnnl8PNgHAgBSrWop8Y3ULDdvwOwDfORslSVVXABSTwrsdu14OM3fshRaNbXouxMU5IenXF0T5r5L6rxKIN2n29T6Fv4UYyA" />
- </picture>
-</a>
+[GPL-3.0](LICENSE), like Air.
