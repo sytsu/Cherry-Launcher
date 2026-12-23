@@ -196,6 +196,7 @@
         self.accountButton.contentHorizontalAlignment = UIControlContentHorizontalAlignmentLeft;
 
         self.accountButton.titleEdgeInsets = UIEdgeInsetsMake(0, 4, 0, -4);
+        self.accountButton.contentEdgeInsets = UIEdgeInsetsMake(0, 0, 0, 12);
         self.accountButton.imageView.contentMode = UIViewContentModeScaleAspectFit;
         self.accountButton.titleLabel.lineBreakMode = NSLineBreakByWordWrapping;
         self.accountBtnItem = [[UIBarButtonItem alloc] initWithCustomView:self.accountButton];
@@ -275,12 +276,10 @@
     UINavigationItem *item = vc.navigationItem;
 
     // The launcher version of this screen is a sidebar page here, so there is nothing to close
-    NSArray *left = [vc isKindOfClass:MultiplayerViewController.class] ? nil : item.leftBarButtonItems;
-    UIBarButtonItem *displayModeItem = self.splitViewController.displayModeButtonItem;
-    if (displayModeItem && ![left containsObject:displayModeItem]) {
-        left = [@[displayModeItem] arrayByAddingObjectsFromArray:left ?: @[]];
+    if ([vc isKindOfClass:MultiplayerViewController.class]) {
+        item.leftBarButtonItems = nil;
     }
-    item.leftBarButtonItems = left;
+    // The split view adds its sidebar button by itself, next to these
     item.leftItemsSupplementBackButton = YES;
 
     NSArray *right = item.rightBarButtonItems ?: @[];

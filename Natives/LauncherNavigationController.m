@@ -113,7 +113,6 @@ static void *ProgressObserverContext = &ProgressObserverContext;
             [[UIBarButtonItem alloc] initWithCustomView:textFieldContainer],
             self.buttonInstallItem,
         ];
-        self.viewControllers.firstObject.toolbarItems = self.globalToolbarItems;
     } else {
         self.buttonInstall = [UIButton buttonWithType:UIButtonTypeSystem];
         setButtonPointerInteraction(self.buttonInstall);
@@ -155,6 +154,14 @@ static void *ProgressObserverContext = &ProgressObserverContext;
             }
         };
         [BaseAuthenticator.current refreshTokenWithCallback:callback];
+    }
+}
+
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+    // The root screen isn't there yet in viewDidLoad
+    if (self.globalToolbarItems) {
+        self.viewControllers.firstObject.toolbarItems = self.globalToolbarItems;
     }
 }
 

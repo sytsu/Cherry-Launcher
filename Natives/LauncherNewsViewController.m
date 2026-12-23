@@ -1,5 +1,4 @@
 #import <WebKit/WebKit.h>
-#import "AnnouncementListViewController.h"
 #import "LauncherMenuViewController.h"
 #import "LauncherNewsViewController.h"
 #import "LauncherPreferences.h"
@@ -52,27 +51,15 @@ static UIEdgeInsets insets;
         [self showWarningAlert:@"limited_ram" hasPreference:YES exitWhenCompleted:NO];
     }
 
-    self.navigationItem.leftBarButtonItem = self.splitViewController.displayModeButtonItem;
     UIBarButtonItem *minecraftNewsItem = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"newspaper"]
         style:UIBarButtonItemStylePlain target:self action:@selector(openMinecraftNews)];
     minecraftNewsItem.accessibilityLabel = localize(@"mc_news.title", nil);
-    UIBarButtonItem *announcementsItem = [[UIBarButtonItem alloc] initWithImage:[UIImage systemImageNamed:@"megaphone"]
-        style:UIBarButtonItemStylePlain target:self action:@selector(openAnnouncements)];
-    announcementsItem.accessibilityLabel = localize(@"i18n_str_20", nil);
-    self.navigationItem.rightBarButtonItems = @[[sidebarViewController drawAccountButton], minecraftNewsItem, announcementsItem];
+    self.navigationItem.rightBarButtonItems = @[[sidebarViewController drawAccountButton], minecraftNewsItem];
     self.navigationItem.leftItemsSupplementBackButton = true;
 }
 
 - (void)openMinecraftNews {
-    [self presentPage:[MinecraftNewsViewController new]];
-}
-
-- (void)openAnnouncements {
-    [self presentPage:[AnnouncementListViewController new]];
-}
-
-- (void)presentPage:(UIViewController *)vc {
-    UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:vc];
+    UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:[MinecraftNewsViewController new]];
     nav.modalPresentationStyle = UIModalPresentationPageSheet;
     [self presentViewController:nav animated:YES completion:nil];
 }

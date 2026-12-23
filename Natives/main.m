@@ -200,7 +200,7 @@ bool init_checkForJailbreak() {
 
 void init_logDeviceAndVer(char *argument) {
     // Amethyst version
-    NSLog(@"[Pre-Init] Amethyst iOS Remastered INIT!");
+    NSLog(@"[Pre-Init] Cherry Launcher INIT!");
     NSLog(@"[Pre-Init] GitHub: https://github.com/sytsu/Cherry-Launcher");
     NSLog(@"[Pre-Init] Please try not to post this log of the remastered launcher to the original GitHub Issues for help.");
     NSLog(@"[Pre-Init] Version: %@", NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"], CONFIG_TYPE);

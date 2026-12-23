@@ -1022,6 +1022,15 @@ static NSInteger const kSectionVersions    = 1;
     }
 }
 
+- (void)viewSafeAreaInsetsDidChange {
+    [super viewSafeAreaInsetsDidChange];
+    // Room for the 44pt add button and its margins
+    UIEdgeInsets insets = UIEdgeInsetsMake(self.view.safeAreaInsets.top + 60, 0, self.view.safeAreaInsets.bottom + 24, 0);
+    self.collectionView.contentInset = insets;
+    self.collectionView.scrollIndicatorInsets = insets;
+    self.collectionView.contentOffset = CGPointMake(0, -insets.top);
+}
+
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
     // 重新隐藏导航栏黑条（pop 回根页面时 topViewController == self）
@@ -1030,10 +1039,6 @@ static NSInteger const kSectionVersions    = 1;
         self.navigationController.presentingViewController == nil &&
         self.navigationController.topViewController == self) {
         self.navigationController.navigationBarHidden = YES;
-        // 规范 4.1：导航栏隐藏时，顶部 inset 需为 FAB 留出空间
-        CGFloat topInset = self.view.safeAreaInsets.top + 8 + 44 + 8;
-        self.collectionView.contentInset = UIEdgeInsetsMake(topInset, 0, 24, 0);
-        self.collectionView.scrollIndicatorInsets = UIEdgeInsetsMake(topInset, 0, 24, 0);
     }
     [PLProfiles updateCurrent];
     [self loadProfiles];
@@ -1200,23 +1205,6 @@ static NSInteger const kSectionVersions    = 1;
     self.collectionView.delegate = self;
     self.collectionView.alwaysBounceVertical = YES;
     self.collectionView.contentInsetAdjustmentBehavior = UIScrollViewContentInsetAdjustmentNever;
-    // 规范 4.1：顶部 inset 需为 FAB 留出空间（FAB 44pt + 顶部 8pt + 间距 8pt = 60pt）
-    // 避免第一个 section header 的 count badge 被 FAB 遮挡
-    CGFloat topInset;
-    if (self.navigationController && self.navigationController.navigationBarHidden) {
-        // 导航栏隐藏：FAB 位于 safeAreaTop + 8，高度 44
-        topInset = self.view.safeAreaInsets.top + 8 + 44 + 8;
-    } else {
-        // 导航栏可见：FAB 位于 navBar 底部 + 8，高度 44
-        CGFloat navBarHeight = 44.0;
-        if (self.navigationController && self.navigationController.navigationBar.bounds.size.height > 0) {
-            navBarHeight = self.navigationController.navigationBar.bounds.size.height;
-        }
-        topInset = navBarHeight + 8 + 44 + 8;
-    }
-    self.collectionView.contentInset = UIEdgeInsetsMake(topInset, 0, 24, 0);
-    self.collectionView.scrollIndicatorInsets = UIEdgeInsetsMake(topInset, 0, 24, 0);
-
     [self.collectionView registerClass:[VMGameDirCell class] forCellWithReuseIdentifier:@"GameDirCell"];
     [self.collectionView registerClass:[VMVersionCardCell class] forCellWithReuseIdentifier:@"VersionCell"];
     [self.collectionView registerClass:[VMSectionHeaderView class] forSupplementaryViewOfKind:UICollectionElementKindSectionHeader withReuseIdentifier:@"HeaderView"];

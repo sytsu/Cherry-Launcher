@@ -457,8 +457,8 @@ static BOOL gAmeGlassRimApplyScheduled = NO;
     // No need for container or transparency
     // 修复：使用 systemBackgroundColor 自适应浅色/深色模式
     if (self.currentType == BackgroundTypeNone) {
-        // ★ [E3] SPEC §2.1:默认渐变背景(同 window 路径;原为平面 systemBackgroundColor)
-        [self ame_applyDefaultGradientToHost:splitVC.view];
+        // Plain, like Amethyst's own screens
+        splitVC.view.backgroundColor = UIColor.systemBackgroundColor;
         return;
     }
     
