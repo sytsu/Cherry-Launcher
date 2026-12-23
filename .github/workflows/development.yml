@@ -230,8 +230,6 @@ jobs:
           if [ "${{ matrix.platform_name }}" == "ios" ]; then
             gmake -j$(sysctl -n hw.ncpu) dsym package PLATFORM=${{ matrix.platform }} 2>&1 | tee ci-logs/ios-build.log
 
-            gmake -j$(sysctl -n hw.ncpu) dsym package PLATFORM=${{ matrix.platform }} TROLLSTORE_JIT_ENT=1 2>&1 | tee ci-logs/ios-build-trollstore.log
-
           elif [ "${{ matrix.platform_name }}" == "tvos" ]; then
             gmake -j$(sysctl -n hw.ncpu) dsym package PLATFORM=${{ matrix.platform }} TROLLSTORE_JIT_ENT=1 2>&1 | tee ci-logs/tvos-build.log
 
@@ -249,7 +247,6 @@ jobs:
         continue-on-error: true
         run: |
           LOG=ci-logs/ios-build.log
-          [ -f "$LOG" ] || LOG=ci-logs/ios-build-trollstore.log
           if [ ! -f "$LOG" ]; then echo "[ci] no ios build log captured"; exit 0; fi
           echo "[ci] build log: $LOG ($(wc -l < "$LOG") lines)"
           esc() { sed -e 's/%/%25/g' -e 's/\r/%0D/g'; }
@@ -342,13 +339,6 @@ jobs:
           name: CherryLauncher-${{ matrix.platform_name }}.ipa
           path: artifacts/CherryLauncher-*-${{ matrix.platform_name }}.ipa
 
-      - name: Upload regular tipa
-        uses: actions/upload-artifact@v4
-        if: success()
-        with:
-          name: CherryLauncher-${{ matrix.platform_name }}-trollstore.tipa
-          path: artifacts/CherryLauncher-*-${{ matrix.platform_name }}-trollstore.tipa
-
       - name: Upload PojavLauncher.dSYM
         if: matrix.platform_name == 'ios' && success()
         uses: actions/upload-artifact@v4
@@ -364,7 +354,6 @@ jobs:
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
           IPA="artifacts/CherryLauncher-$VERSION-ios.ipa"
-          TIPA="artifacts/CherryLauncher-$VERSION-ios-trollstore.tipa"
-          ls -l "$IPA" "$TIPA"
-          gh release create "$GITHUB_REF_NAME" "$IPA" "$TIPA" \
+          ls -l "$IPA"
+          gh release create "$GITHUB_REF_NAME" "$IPA" \
             --title "Cherry Launcher $VERSION" --generate-notes --verify-tag

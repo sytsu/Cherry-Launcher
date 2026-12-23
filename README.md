@@ -53,14 +53,7 @@ Prioritize tools that support permanent signing and automatic JIT enablement:
 ### Installation
 
 <details>
-<summary><b>Official Release (TrollStore)</b></summary>
-
-1. Download the `.tipa` package from [Releases](https://github.com/sytsu/Cherry-Launcher/releases).
-2. Open the file with TrollStore via the system share menu to complete installation.
-</details>
-
-<details>
-<summary><b>Official Release (AltStore / SideStore)</b></summary>
+<summary><b>Release</b></summary>
 
 1. Download the `.ipa` package from [Releases](https://github.com/sytsu/Cherry-Launcher/releases).
 2. Import the IPA into your sideloading tool following its standard installation procedure.
