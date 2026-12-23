@@ -1,4 +1,5 @@
 #import <UIKit/UIKit.h>
+#import <dlfcn.h>
 #import <objc/runtime.h>
 #import "LauncherPreferences.h"
 #import "UIKit+hook.h"
@@ -53,6 +54,11 @@ void init_hookUIKitConstructor(void) {
         swizzle(UINavigationController.class, @selector(setToolbar:), @selector(hook_setToolbar:));
         swizzleClass(UISwitch.class, @selector(visualElementForTraitCollection:), @selector(hook_visualElementForTraitCollection:));
    }
+}
+
+BOOL UIKit_hasLiquidGlass(void) {
+    BOOL (*solariumEnabled)(void) = dlsym(RTLD_DEFAULT, "_UISolariumEnabled");
+    return solariumEnabled && solariumEnabled();
 }
 
 @implementation UIDevice(hook)

@@ -318,7 +318,7 @@
 "preference.title.fullscreen_airplay" = "全屏隔空投送（AirPlay）";
 "preference.detail.fullscreen_airplay" = "允许在外部显示器上全屏显示游戏，而不是直接镜像显示。";
 "preference.title.silence_other_audio" = "游戏打开时暂停音频";
-"preference.detail.silence_other_audio" = "启用后将允许 Air 在启动游戏时暂停其他应用的音频。";
+"preference.detail.silence_other_audio" = "启用后将允许 Cherry Launcher 在启动游戏时暂停其他应用的音频。";
 "preference.title.silence_with_switch" = "使用静音开关禁用音频";
 "preference.detail.silence_with_switch" = "启用时，可以使用静音模式禁用音频，耳机和外部扬声器不受此影响。";
 "preference.title.allow_microphone" = "允许麦克风输入";
@@ -591,8 +591,8 @@
 "preference.title.two_finger_keyboard" = "双指呼出键盘";
 "preference.detail.two_finger_keyboard" = "在游戏中双指长按屏幕呼出键盘。";
 "提示" = "提示";
-"announcement.preview_version" = "欢迎使用 Air 公测版！";
-"announcement.latest_version" = "欢迎使用 Air 启动器！当前已是最新正式版。";
+"announcement.preview_version" = "欢迎使用 Cherry Launcher 公测版！";
+"announcement.latest_version" = "欢迎使用 Cherry Launcher！当前已是最新正式版。";
 "announcement.new_version_available" = "发现新版本：%@";
 "announcement.download_button" = "前往下载";
 "preference.touchcontroller.title" = "TouchController 管理";
@@ -1204,10 +1204,10 @@
 "i18n_str_356" = "点击进入 ✨";
 "i18n_str_357" = "未登录";
 "i18n_str_358" = "检测失败";
-"i18n_str_359" = "欢迎使用 Air 公测版！";
-"i18n_str_360" = "欢迎使用 Air 启动器！";
+"i18n_str_359" = "欢迎使用 Cherry Launcher 公测版！";
+"i18n_str_360" = "欢迎使用 Cherry Launcher！";
 "i18n_str_361" = "发现新版本：v%@";
-"i18n_str_362" = "欢迎使用 Air 启动器！当前已是最新版本。";
+"i18n_str_362" = "欢迎使用 Cherry Launcher！当前已是最新版本。";
 "i18n_str_363" = "切换游戏目录失败：无法创建符号链接\n\n%@";
 "i18n_str_364" = "Java 版本 %@";
 "i18n_str_365" = "正在解压运行时";

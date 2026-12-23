@@ -10,6 +10,8 @@ typedef void(^Callback)(id status, BOOL success);
 + (void)setCurrent:(BaseAuthenticator *)auth;
 // 按 accountId 从磁盘加载账户文件。兼容旧版（按 username 命名）账户：
 // 若加载到的 authData 没有 accountId 字段，会自动生成并迁移文件、头像、selected_account。
+// Minecraft can only be downloaded with an account that is known to own it, or for the demo
++ (BOOL)canDownloadMinecraft;
 + (id)loadSavedName:(NSString *)accountId;
 // 根据账户数据生成唯一 accountId。微软账户用 xuid，第三方账户用 profileId，本地账户生成 UUID。
 + (NSString *)generateAccountIdForData:(NSMutableDictionary *)authData;

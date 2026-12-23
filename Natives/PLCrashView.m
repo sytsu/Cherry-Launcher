@@ -65,7 +65,7 @@ typedef NS_ENUM(NSInteger, CrashType) {
 
 // 当前正在显示的崩溃 VC 实例（单例）
 static PLCrashView *currentCrashVC = nil;
-static NSString *const kGitHubIssuesURL = @"https://github.com/herbrine8403/Amethyst-iOS-MyRemastered/issues";
+static NSString *const kGitHubIssuesURL = @"https://github.com/sytsu/Cherry-Launcher/issues";
 
 #pragma mark - Public Methods
 

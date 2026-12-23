@@ -48,8 +48,8 @@ static NSString *AMENonEmpty(NSString * _Nullable s, NSString *fallback) {
 
 @implementation UpdateChecker
 
-+ (NSString *)repoOwner { return @"herbrine8403"; }
-+ (NSString *)repoName { return @"Amethyst-iOS-MyRemastered"; }
++ (NSString *)repoOwner { return @"sytsu"; }
++ (NSString *)repoName { return @"Cherry-Launcher"; }
 
 + (NSString *)latestReleaseURL {
     /* /releases/latest 接口自动返回最新的非 pre-release（正式版） */

@@ -304,7 +304,7 @@
 "preference.title.jitstreamer_server" = "The server address of JitStreamer";
 "preference.detail.jitstreamer_server" = "This option gives custom access to JitStreamer servers for JIT addresses.";
 "preference.title.enable_altkit" = "Enable JIT using AltKit";
-"preference.detail.enable_altkit" = "When enabled, Air will try to connect to local AltServers to enable JIT.";
+"preference.detail.enable_altkit" = "When enabled, Cherry Launcher will try to connect to local AltServers to enable JIT.";
 "preference.title.appicon" = "Set app icon";
 "preference.detail.appicon" = "Allows you to choose between different Home Screen icons for Amethyst.";
 "preference.title.appicon-default" = "Familiar Amethyst light";
@@ -2287,3 +2287,5 @@
 "terracotta_log" = "Log";
 "terracotta_log_empty" = "No log yet";
 "terracotta_copy_log" = "Copy log";
+
+"login.error.download_needs_ownership" = "Minecraft can't be legally installed when logged in with a local account. Please switch to an online account to continue.";

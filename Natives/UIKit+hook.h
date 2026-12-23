@@ -15,6 +15,9 @@ extern NSNotificationName UIPresentationControllerPresentationTransitionWillBegi
 - (UIImage *)hook_imageWithSize:(CGSize)size;
 @end
 
+// YES when the app is drawn with iOS 26+ Liquid Glass
+BOOL UIKit_hasLiquidGlass(void);
+
 // private functions
 @interface UIContextMenuInteraction(private)
 - (void)_presentMenuAtLocation:(CGPoint)location;

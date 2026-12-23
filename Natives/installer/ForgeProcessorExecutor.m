@@ -24,6 +24,7 @@
 #import "ForgeProcessorExecutor.h"
 #import "JavaLauncher.h"
 #import "LauncherPreferences.h"
+#import "../authenticator/BaseAuthenticator.h"
 #import "utils.h"
 #import "external/UnzipKit/UZKArchive.h"
 
@@ -699,6 +700,14 @@ static const double kInnerProcessorsStart = 0.45;
 
     NSString *jarPath = [mainGameDir stringByAppendingPathComponent:
         [NSString stringWithFormat:@"versions/%@/%@.jar", minecraftVersion, minecraftVersion]];
+    if (![NSFileManager.defaultManager fileExistsAtPath:jarPath] && !BaseAuthenticator.canDownloadMinecraft) {
+        if (error) {
+            *error = [NSError errorWithDomain:ForgeProcessorExecutorErrorDomain
+                                         code:ForgeProcessorExecutorErrorDownloadFailed
+                                     userInfo:@{NSLocalizedDescriptionKey: localize(@"login.error.download_needs_ownership", nil)}];
+        }
+        return NO;
+    }
     return [self downloadArtifactFromVersionEntry:clientDownload
                                            toPath:jarPath
                                           label:localize(@"i18n_str_1179", nil)

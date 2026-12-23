@@ -35,22 +35,17 @@ static void *ProgressObserverContext = &ProgressObserverContext;
 
 @property(nonatomic) MinecraftResourceDownloadTask* task;
 @property(nonatomic) PLPickerView* versionPickerView;
-@property(nonatomic) UITextField* versionTextField;
+@property(nonatomic) PickTextField* versionTextField;
+@property(nonatomic) UIProgressView* progressViewMain;
 @property(nonatomic) int profileSelectedAt;
 
-// ===== 下载中心入口（参照 FCL/ZL2/HMCL 下载进度弹窗入口）=====
-// 在工具栏上添加"下载中心"按钮，点击后弹出 DownloadTasksViewController，
-// 集中显示所有下载任务的进度（MC本体/模组/光影/资源包/数据包/世界存档/整合包）。
-// 所有通过 DownloadTaskManager 注册的下载任务都统一由这个弹窗显示进度。
-@property(nonatomic, strong) UIButton *downloadCenterButton;
-@property(nonatomic, strong) UIActivityIndicatorView *downloadCenterActivityIndicator;
-@property(nonatomic, strong) UILabel *downloadCenterProgressLabel;
-// 进行中任务数徽标（redesign-download-ui Task 2.4）：红色圆形小徽标
-// 叠在按钮左侧下载图标右上角，显示进行中（下载中/排队中）任务数
-@property(nonatomic, strong) UILabel *downloadCenterBadgeLabel;
+// Before iOS 26 the Play bar is a set of views on top of the toolbar.
+// With Liquid Glass, it has to be made of toolbar items instead.
+@property(nonatomic) NSArray<UIBarButtonItem *>* globalToolbarItems;
+@property(nonatomic) UIButton* buttonInstall;
+@property(nonatomic) UIBarButtonItem* buttonInstallItem;
+
 @property(nonatomic, weak) DownloadTasksViewController *presentedDownloadCenterVC;
-// 标记用户是否手动关闭了下载中心（避免下载任务更新时反复自动弹出）
-@property(nonatomic, assign) BOOL userDismissedDownloadCenter;
 
 @end
 
@@ -64,7 +59,19 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         [self setNeedsUpdateOfScreenEdgesDeferringSystemGestures];
     }
 
-    self.versionTextField = [[PickTextField alloc] initWithFrame:CGRectMake(4, 4, self.toolbar.frame.size.width * 0.8 - 8, self.toolbar.frame.size.height - 8)];
+    UIToolbar *targetToolbar = self.toolbar;
+    UIColor *playColor = [UIColor colorWithRed:121/255.0 green:56/255.0 blue:162/255.0 alpha:1.0];
+    BOOL hasLiquidGlass = UIKit_hasLiquidGlass();
+
+    if (hasLiquidGlass) {
+        self.versionTextField = [[PickTextField alloc] initWithFrame:CGRectMake(0, 0, self.versionFieldWidth, 36)];
+        self.progressViewMain = [[UIProgressView alloc] initWithFrame:CGRectMake(20, -5, self.versionTextField.frame.size.width - 40, 0)];
+    } else {
+        self.versionTextField = [[PickTextField alloc] initWithFrame:CGRectMake(4, 4, targetToolbar.frame.size.width * 0.8 - 8, targetToolbar.frame.size.height - 8)];
+        self.progressViewMain = [[UIProgressView alloc] initWithFrame:CGRectMake(0, 0, targetToolbar.frame.size.width, 0)];
+    }
+    self.progressViewMain.autoresizingMask = AUTORESIZE_MASKS;
+    self.progressViewMain.hidden = YES;
     [self.versionTextField addTarget:self.versionTextField action:@selector(resignFirstResponder) forControlEvents:UIControlEventEditingDidEndOnExit];
     self.versionTextField.autoresizingMask = AUTORESIZE_MASKS;
     self.versionTextField.placeholder = @"Specify version...";
@@ -78,7 +85,6 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     self.versionPickerView = [[PLPickerView alloc] init];
     self.versionPickerView.delegate = self;
     self.versionPickerView.dataSource = self;
-    UIToolbar *versionPickToolbar = [[UIToolbar alloc] initWithFrame:CGRectMake(0.0, 0.0, self.view.frame.size.width, 44.0)];
 
     [self reloadProfileList];
 
@@ -87,85 +93,41 @@ static void *ProgressObserverContext = &ProgressObserverContext;
                                              selector:@selector(reloadProfileList)
                                                  name:@"ReloadProfileList"
                                                object:nil];
+    // Instances and the AI assistant can also change the selected profile
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(selectedProfileChanged)
+                                                 name:@"SelectedProfileChanged"
+                                               object:nil];
 
-    UIBarButtonItem *versionFlexibleSpace = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemFlexibleSpace target:self action:nil];
-    UIBarButtonItem *versionDoneButton = [[UIBarButtonItem alloc] initWithBarButtonSystemItem:UIBarButtonSystemItemDone target:self action:@selector(versionClosePicker)];
-    versionPickToolbar.items = @[versionFlexibleSpace, versionDoneButton];
-    self.versionTextField.inputAccessoryView = versionPickToolbar;
     self.versionTextField.inputView = self.versionPickerView;
+    [self.versionTextField setupDoneButtonWithTarget:self action:@selector(versionClosePicker)];
 
-    UIView *targetToolbar = self.toolbar;
-    [targetToolbar addSubview:self.versionTextField];
-
-    self.buttonInstall = [UIButton buttonWithType:UIButtonTypeSystem];
-    setButtonPointerInteraction(self.buttonInstall);
-    [self.buttonInstall setTitle:localize(@"Play", nil) forState:UIControlStateNormal];
-    self.buttonInstall.autoresizingMask = AUTORESIZE_MASKS;
-    self.buttonInstall.backgroundColor = [UIColor colorWithRed:121/255.0 green:56/255.0 blue:162/255.0 alpha:1.0];
-    self.buttonInstall.layer.cornerRadius = 5;
-    self.buttonInstall.layer.cornerCurve = kCACornerCurveContinuous;   // ★ [CORNER-FIX] 连续圆角(与系统卡片一致)
-    self.buttonInstall.frame = CGRectMake(self.toolbar.frame.size.width * 0.8, 4, self.toolbar.frame.size.width * 0.2, self.toolbar.frame.size.height - 8);
-    self.buttonInstall.tintColor = UIColor.whiteColor;
-    self.buttonInstall.enabled = NO;
-    [self.buttonInstall addTarget:self action:@selector(performInstallOrShowDetails:) forControlEvents:UIControlEventPrimaryActionTriggered];
-    [targetToolbar addSubview:self.buttonInstall];
-
-    // ===== 下载中心入口按钮（参照 FCL/ZL2/HMCL 下载进度弹窗入口）=====
-    // 在工具栏左侧添加一个"下载中心"按钮，当有下载任务时显示，
-    // 点击弹出 DownloadTasksViewController（FormSheet 方式），集中显示所有下载任务进度。
-    // 按钮布局：[图标] [进度百分比] [活动指示器]
-    CGFloat dcBtnWidth = 72.0;
-    CGFloat dcBtnHeight = self.toolbar.frame.size.height - 8;
-    self.downloadCenterButton = [UIButton buttonWithType:UIButtonTypeSystem];
-    // 不使用按钮的 title 显示文字，改用独立的 progressLabel 避免与图标布局冲突
-    self.downloadCenterButton.tintColor = [UIColor whiteColor];
-    self.downloadCenterButton.backgroundColor = [UIColor colorWithRed:121/255.0 green:56/255.0 blue:162/255.0 alpha:0.85];
-    self.downloadCenterButton.layer.cornerRadius = 5;
-    self.downloadCenterButton.layer.cornerCurve = kCACornerCurveContinuous;   // ★ [CORNER-FIX] 连续圆角(与系统卡片一致)
-    self.downloadCenterButton.frame = CGRectMake(4, 4, dcBtnWidth, dcBtnHeight);
-    self.downloadCenterButton.autoresizingMask = UIViewAutoresizingFlexibleRightMargin;
-    [self.downloadCenterButton setImage:[UIImage systemImageNamed:@"arrow.down.circle"] forState:UIControlStateNormal];
-    // 图标固定在按钮左侧
-    CGFloat iconSize = 22.0;
-    [self.downloadCenterButton setImageEdgeInsets:UIEdgeInsetsMake(0, 4, 0, dcBtnWidth - iconSize - 4)];
-    [self.downloadCenterButton addTarget:self action:@selector(openDownloadCenter) forControlEvents:UIControlEventTouchUpInside];
-    self.downloadCenterButton.hidden = YES;
-    [targetToolbar addSubview:self.downloadCenterButton];
-
-    // 活动指示器（按钮右侧，下载中时旋转）
-    self.downloadCenterActivityIndicator = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleMedium];
-    self.downloadCenterActivityIndicator.color = [UIColor whiteColor];
-    self.downloadCenterActivityIndicator.hidesWhenStopped = YES;
-    CGFloat indicatorSize = 20.0;
-    self.downloadCenterActivityIndicator.frame = CGRectMake(dcBtnWidth - indicatorSize - 4, (dcBtnHeight - indicatorSize) / 2.0, indicatorSize, indicatorSize);
-    self.downloadCenterActivityIndicator.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin;
-    [self.downloadCenterButton addSubview:self.downloadCenterActivityIndicator];
-
-    // 进度百分比标签（按钮中间，显示聚合进度百分比）
-    self.downloadCenterProgressLabel = [[UILabel alloc] init];
-    self.downloadCenterProgressLabel.font = [UIFont monospacedDigitSystemFontOfSize:11 weight:UIFontWeightBold];
-    self.downloadCenterProgressLabel.textColor = [UIColor whiteColor];
-    self.downloadCenterProgressLabel.textAlignment = NSTextAlignmentCenter;
-    self.downloadCenterProgressLabel.text = @"";
-    self.downloadCenterProgressLabel.frame = CGRectMake(iconSize + 6, 0, dcBtnWidth - iconSize - indicatorSize - 12, dcBtnHeight);
-    self.downloadCenterProgressLabel.autoresizingMask = UIViewAutoresizingFlexibleWidth;
-    [self.downloadCenterButton addSubview:self.downloadCenterProgressLabel];
-
-    // 进行中任务数徽标（redesign-download-ui Task 2.4）：红色圆形小徽标叠在
-    // 左侧下载图标右上角（app 图标徽标风格），无进行中任务时隐藏。
-    // 按钮内部已无空余空间（图标+百分比+指示器排满），叠图标视觉损耗最小。
-    self.downloadCenterBadgeLabel = [[UILabel alloc] init];
-    self.downloadCenterBadgeLabel.font = [UIFont monospacedDigitSystemFontOfSize:10 weight:UIFontWeightBold];
-    self.downloadCenterBadgeLabel.textColor = [UIColor whiteColor];
-    self.downloadCenterBadgeLabel.backgroundColor = [UIColor systemRedColor];
-    self.downloadCenterBadgeLabel.textAlignment = NSTextAlignmentCenter;
-    self.downloadCenterBadgeLabel.layer.cornerRadius = 8.0;
-    self.downloadCenterBadgeLabel.layer.cornerCurve = kCACornerCurveContinuous;   // ★ [CORNER-FIX] 连续圆角(与系统卡片一致)
-    self.downloadCenterBadgeLabel.layer.masksToBounds = YES;
-    self.downloadCenterBadgeLabel.frame = CGRectMake(iconSize - 10, 0, 16, 16);
-    self.downloadCenterBadgeLabel.autoresizingMask = UIViewAutoresizingFlexibleRightMargin;
-    self.downloadCenterBadgeLabel.hidden = YES;
-    [self.downloadCenterButton addSubview:self.downloadCenterBadgeLabel];
+    if (hasLiquidGlass) {
+        UIView *textFieldContainer = [[UIView alloc] initWithFrame:self.versionTextField.frame];
+        [textFieldContainer addSubview:self.progressViewMain];
+        [textFieldContainer addSubview:self.versionTextField];
+        self.buttonInstallItem = [[UIBarButtonItem alloc] initWithTitle:localize(@"Play", nil)
+            style:UIBarButtonItemStyleDone target:self action:@selector(performInstallOrShowDetails:)];
+        self.buttonInstallItem.tintColor = playColor;
+        self.globalToolbarItems = @[
+            [[UIBarButtonItem alloc] initWithCustomView:textFieldContainer],
+            self.buttonInstallItem,
+        ];
+        self.viewControllers.firstObject.toolbarItems = self.globalToolbarItems;
+    } else {
+        self.buttonInstall = [UIButton buttonWithType:UIButtonTypeSystem];
+        setButtonPointerInteraction(self.buttonInstall);
+        [self.buttonInstall setTitle:localize(@"Play", nil) forState:UIControlStateNormal];
+        self.buttonInstall.autoresizingMask = AUTORESIZE_MASKS;
+        self.buttonInstall.backgroundColor = playColor;
+        self.buttonInstall.layer.cornerRadius = 5;
+        self.buttonInstall.frame = CGRectMake(targetToolbar.frame.size.width * 0.8, 4, targetToolbar.frame.size.width * 0.2, targetToolbar.frame.size.height - 8);
+        self.buttonInstall.tintColor = UIColor.whiteColor;
+        [self.buttonInstall addTarget:self action:@selector(performInstallOrShowDetails:) forControlEvents:UIControlEventPrimaryActionTriggered];
+        [targetToolbar addSubview:self.versionTextField];
+        [targetToolbar addSubview:self.buttonInstall];
+        [targetToolbar addSubview:self.progressViewMain];
+    }
 
     [self fetchRemoteVersionList];
     [NSNotificationCenter.defaultCenter addObserver:self
@@ -173,24 +135,13 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         name:@"InstallModpack"
         object:nil];
 
-    // ===== 下载中心入口通知监听 =====
-    // 监听 DownloadTaskManager 的通知，当有新下载任务注册或进度更新时：
-    // 1. 更新下载中心按钮的显示状态和进度百分比
-    // 2. 自动弹出下载中心弹窗（如果用户未手动关闭且没有其他模态视图）
-    // 这确保了模组、光影、资源包等所有下载都能通过下载中心统一显示进度。
-    [[NSNotificationCenter defaultCenter] addObserver:self
-                                             selector:@selector(handleDownloadTaskUpdate:)
-                                                 name:DownloadTaskManagerDidUpdateTaskNotification
-                                               object:nil];
-    [[NSNotificationCenter defaultCenter] addObserver:self
-                                             selector:@selector(handleDownloadTaskCompleted:)
-                                                 name:DownloadTaskManagerTaskCompletedNotification
-                                               object:nil];
-    // 监听下载中心被用户手动关闭的通知，设置标记避免反复自动弹出
-    [[NSNotificationCenter defaultCenter] addObserver:self
-                                             selector:@selector(handleDownloadCenterDismissed)
-                                                 name:@"DownloadCenterDidDismiss"
-                                               object:nil];
+    // Any download (mods, modpacks, shaders...) shows its progress above the profile picker
+    for (NSNotificationName name in @[DownloadTaskManagerDidUpdateTaskNotification, DownloadTaskManagerTaskCompletedNotification]) {
+        [[NSNotificationCenter defaultCenter] addObserver:self
+                                                 selector:@selector(handleDownloadTaskUpdate:)
+                                                     name:name
+                                                   object:nil];
+    }
 
     if ([BaseAuthenticator.current isKindOfClass:MicrosoftAuthenticator.class]) {
         // Perform token refreshment on startup
@@ -205,6 +156,27 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         };
         [BaseAuthenticator.current refreshTokenWithCallback:callback];
     }
+}
+
+- (CGFloat)versionFieldWidth {
+    return MIN(self.view.frame.size.width, self.view.frame.size.height) * 0.8 - 40;
+}
+
+- (void)setPlayButtonEnabled:(BOOL)enabled {
+    self.buttonInstall.enabled = enabled;
+    self.buttonInstallItem.enabled = enabled;
+}
+
+- (void)setViewControllers:(NSArray<UIViewController *> *)viewControllers animated:(BOOL)animated {
+    [super setViewControllers:viewControllers animated:animated];
+    if (self.globalToolbarItems) {
+        viewControllers.firstObject.toolbarItems = self.globalToolbarItems;
+    }
+}
+
+// Several screens hide the bar when they are the root one, but here it holds the sidebar and account buttons
+- (void)setNavigationBarHidden:(BOOL)hidden {
+    [super setNavigationBarHidden:NO];
 }
 
 - (BOOL)isVersionInstalled:(NSString *)versionId {
@@ -233,7 +205,7 @@ static void *ProgressObserverContext = &ProgressObserverContext;
 }
 
 - (void)fetchRemoteVersionList {
-    self.buttonInstall.enabled = NO;
+    [self setPlayButtonEnabled:NO];
     remoteVersionList = @[
         @{@"id": @"latest-release", @"type": @"release"},
         @{@"id": @"latest-snapshot", @"type": @"snapshot"}
@@ -257,10 +229,10 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         [remoteVersionList addObjectsFromArray:responseObject[@"versions"]];
         NSDebugLog(@"[VersionList] Got %d versions", remoteVersionList.count);
         setPrefObject(@"internal.latest_version", responseObject[@"latest"]);
-        self.buttonInstall.enabled = YES;
+        [self setPlayButtonEnabled:YES];
     } failure:^(NSURLSessionTask *operation, NSError *error) {
         NSDebugLog(@"[VersionList] Warning: Unable to fetch version list: %@", error.localizedDescription);
-        self.buttonInstall.enabled = YES;
+        [self setPlayButtonEnabled:YES];
     }];
 }
 
@@ -284,6 +256,13 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     }
     [self.versionPickerView selectRow:self.profileSelectedAt inComponent:0 animated:NO];
     [self pickerView:self.versionPickerView didSelectRow:self.profileSelectedAt inComponent:0];
+}
+
+- (void)selectedProfileChanged {
+    // Changing it from the picker also ends up here, so only reload when the picker is out of date
+    if (![self.versionTextField.text isEqualToString:PLProfiles.current.selectedProfileName]) {
+        [self reloadProfileList];
+    }
 }
 
 - (void)dealloc {
@@ -312,9 +291,6 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         return;
     }
 
-    // 用户主动打开了下载中心，重置"用户已关闭"标记
-    self.userDismissedDownloadCenter = NO;
-
     DownloadTasksViewController *downloadCenterVC = [[DownloadTasksViewController alloc] init];
     downloadCenterVC.modalPresentationStyle = UIModalPresentationFormSheet;
     downloadCenterVC.preferredContentSize = CGSizeMake(500, 600);
@@ -331,85 +307,19 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     [topVC presentViewController:downloadCenterVC animated:YES completion:nil];
 }
 
-/// 处理下载任务更新通知（进度变化、新任务注册等）
-/// 当收到通知时仅更新下载中心按钮的状态，不再自动弹出下载中心界面。
-///
-/// redesign-download-ui Phase 3：单任务进度展示统一由任务注册时置
-/// autoPresentDetail=YES 的 DownloadTaskItem 触发 DownloadTaskManager
-/// 自动弹出统一进度页（PLTaskProgressViewController）；下载中心
-/// DownloadTasksViewController 仅保留为手动打开（通过下载中心按钮）。
 - (void)handleDownloadTaskUpdate:(NSNotification *)notification {
     dispatch_async(dispatch_get_main_queue(), ^{
-        [self updateDownloadCenterButton];
-    });
-}
-
-/// 处理下载任务完成通知
-- (void)handleDownloadTaskCompleted:(NSNotification *)notification {
-    dispatch_async(dispatch_get_main_queue(), ^{
-        [self updateDownloadCenterButton];
-    });
-}
-
-/// 处理下载中心被用户手动关闭的通知
-/// 设置 userDismissedDownloadCenter=YES，避免后续下载任务更新时反复自动弹出下载中心。
-/// 用户可以通过点击启动器上的"下载中心"按钮重新打开（会重置此标记）。
-- (void)handleDownloadCenterDismissed {
-    self.userDismissedDownloadCenter = YES;
-    self.presentedDownloadCenterVC = nil;
-}
-
-/// 更新下载中心按钮的显示状态和进度百分比
-- (void)updateDownloadCenterButton {
-    DownloadTaskManager *manager = [DownloadTaskManager sharedManager];
-    NSArray<DownloadTaskItem *> *allTasks = [manager allTasks];
-
-    if (allTasks.count == 0) {
-        self.downloadCenterButton.hidden = YES;
-        self.downloadCenterBadgeLabel.hidden = YES;
-        [self.downloadCenterActivityIndicator stopAnimating];
-        return;
-    }
-
-    self.downloadCenterButton.hidden = NO;
-
-    BOOL hasActive = NO;
-    BOOL allCompleted = YES;
-    double totalProgress = 0.0;
-    NSInteger activeCount = 0;
-
-    for (DownloadTaskItem *task in allTasks) {
-        if (task.state == DownloadTaskStateDownloading || task.state == DownloadTaskStatePending) {
-            hasActive = YES;
-            allCompleted = NO;
-            totalProgress += task.progress;
-            activeCount++;
-        } else if (task.state != DownloadTaskStateCompleted) {
-            allCompleted = NO;
+        double total = 0;
+        NSUInteger count = 0;
+        for (DownloadTaskItem *item in [DownloadTaskManager sharedManager].allTasks) {
+            if (item.state == DownloadTaskStateDownloading || item.state == DownloadTaskStatePending) {
+                total += MAX(item.progress, 0);
+                count++;
+            }
         }
-    }
-
-    // 进行中任务数徽标（redesign-download-ui Task 2.4）：有进行中任务时显示数量
-    if (hasActive) {
-        self.downloadCenterBadgeLabel.text = activeCount > 99 ? @"99+" : [NSString stringWithFormat:@"%ld", (long)activeCount];
-        self.downloadCenterBadgeLabel.hidden = NO;
-    } else {
-        self.downloadCenterBadgeLabel.hidden = YES;
-    }
-
-    if (hasActive) {
-        double avgProgress = activeCount > 0 ? totalProgress / activeCount : 0.0;
-        NSInteger percent = (NSInteger)(avgProgress * 100.0 + 0.5);
-        percent = MAX(0, MIN(100, percent));
-        self.downloadCenterProgressLabel.text = [NSString stringWithFormat:@"%ld%%", (long)percent];
-        [self.downloadCenterActivityIndicator startAnimating];
-    } else if (allCompleted) {
-        self.downloadCenterProgressLabel.text = localize(@"i18n_str_323", nil);
-        [self.downloadCenterActivityIndicator stopAnimating];
-    } else {
-        self.downloadCenterProgressLabel.text = localize(@"i18n_str_128", nil);
-        [self.downloadCenterActivityIndicator stopAnimating];
-    }
+        self.progressViewMain.hidden = count == 0;
+        self.progressViewMain.progress = count ? total / count : 0;
+    });
 }
 
 #pragma mark - Options
@@ -489,21 +399,21 @@ static void *ProgressObserverContext = &ProgressObserverContext;
 }
 
 - (void)setInteractionEnabled:(BOOL)enabled forDownloading:(BOOL)downloading {
-    for (UIControl *view in self.toolbar.subviews) {
-        if ([view isKindOfClass:UIControl.class]) {
-            view.alpha = enabled ? 1 : 0.2;
-            view.enabled = enabled;
-        }
-    }
+    self.versionTextField.alpha = enabled ? 1 : 0.2;
+    self.versionTextField.enabled = enabled;
+    // While downloading, the button stays available to show the details
+    BOOL playEnabled = enabled || downloading;
+    [self setPlayButtonEnabled:playEnabled];
+    self.buttonInstall.alpha = playEnabled ? 1 : 0.2;
     if (downloading) {
-        [self.buttonInstall setTitle:localize(enabled ? @"Play" : @"Details", nil) forState:UIControlStateNormal];
-        self.buttonInstall.alpha = 1;
-        self.buttonInstall.enabled = YES;
+        NSString *title = localize(enabled ? @"Play" : @"Details", nil);
+        [self.buttonInstall setTitle:title forState:UIControlStateNormal];
+        self.buttonInstallItem.title = title;
     }
     UIApplication.sharedApplication.idleTimerDisabled = !enabled;
 }
 
-- (void)launchMinecraft:(UIButton *)sender {
+- (void)launchMinecraft:(id)sender {
     if (!self.versionTextField.hasText) {
         [self.versionTextField becomeFirstResponder];
         return;
@@ -511,9 +421,7 @@ static void *ProgressObserverContext = &ProgressObserverContext;
 
     if (BaseAuthenticator.current == nil) {
         // Present the account selector if none selected
-        UIViewController *view = [(UINavigationController *)self.splitViewController.viewControllers[0]
-        viewControllers][0];
-        [view performSelector:@selector(selectAccount:) withObject:sender];
+        [sidebarViewController selectAccount:sender];
         return;
     }
 
@@ -523,7 +431,12 @@ static void *ProgressObserverContext = &ProgressObserverContext;
 
     [self setInteractionEnabled:NO forDownloading:YES];
 
-    NSString *versionId = PLProfiles.current.profiles[self.versionTextField.text][@"lastVersionId"];
+    NSMutableDictionary *profile = [PLProfiles.current.profiles[self.versionTextField.text] mutableCopy];
+    NSString *versionId = profile[@"lastVersionId"];
+    // Shown on the Instances screen
+    profile[@"lastPlayed"] = @(NSDate.date.timeIntervalSince1970);
+    PLProfiles.current.profiles[self.versionTextField.text] = profile;
+    [PLProfiles.current save];
     NSDictionary *object = [remoteVersionList filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"(id == %@)", versionId]].firstObject;
     if (!object) {
         object = @{
@@ -563,7 +476,7 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     });
 }
 
-- (void)performInstallOrShowDetails:(UIButton *)sender {
+- (void)performInstallOrShowDetails:(id)sender {
     if (self.task) {
         // redesign-download-ui Phase 3 Task 3.4：Details 按钮改为打开统一进度页。
         // 任务由 MinecraftResourceDownloadTask 内部注册到 DownloadTaskManager，
@@ -951,8 +864,13 @@ static void *ProgressObserverContext = &ProgressObserverContext;
 
 - (void)viewDidLayoutSubviews {
     [super viewDidLayoutSubviews];
-    // 发送通知更新账户信息
-    [[NSNotificationCenter defaultCenter] postNotificationName:@"UpdateAccountInfo" object:nil];
+    [sidebarViewController updateAccountInfo];
+    if (self.globalToolbarItems) {
+        // Resizing it during layout makes the toolbar lay itself out forever
+        dispatch_async(dispatch_get_main_queue(), ^{
+            self.versionTextField.superview.frame = CGRectMake(0, 0, self.versionFieldWidth, 36);
+        });
+    }
 }
 
 @end

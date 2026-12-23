@@ -558,7 +558,9 @@ static const NSUInteger kMCStageIndexVerify = 5;
         }
         [strongSelf downloadAssetMetadataWithSuccess:^{
             NSArray *libTasks = [strongSelf downloadClientLibraries];
-            NSArray *assetTasks = [strongSelf downloadClientAssets];
+            // nil means that the download was refused or cancelled
+            NSArray *assetTasks = libTasks ? [strongSelf downloadClientAssets] : nil;
+            if (!assetTasks) return;
             // Drop the 1 byte we set initially
             strongSelf.progress.totalUnitCount--;
             strongSelf.textProgress.totalUnitCount--;
@@ -1019,10 +1021,15 @@ static const NSUInteger kMCStageIndexVerify = 5;
     }
 }
 
-// 关键修改：移除本地账户下载限制和提示
 - (BOOL)checkAccessWithDialog:(BOOL)show {
-    // 无条件允许所有下载请求
-    return YES;
+    BOOL accessible = BaseAuthenticator.canDownloadMinecraft;
+    if (!accessible) {
+        [self.progress cancel];
+        if (show) {
+            [self finishDownloadWithErrorString:localize(@"login.error.download_needs_ownership", nil)];
+        }
+    }
+    return accessible;
 }
 
 // Check SHA of the file

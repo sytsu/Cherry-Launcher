@@ -512,7 +512,7 @@ static const NSTimeInterval kUIThrottleInterval = 0.2;
         self.emptyStateView.hidden = NO;
         self.emptyIcon.image = [UIImage systemImageNamed:@"sparkles" withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:56 weight:UIImageSymbolWeightRegular]];
         self.emptyTitle.text = @"和 AI 助手打个招呼吧";
-        self.emptySubtitle.text = @"向 Air 询问启动器问题或 Minecraft 知识";
+        self.emptySubtitle.text = @"向 Cherry Launcher 询问启动器问题或 Minecraft 知识";
         self.configureButton.hidden = YES;
     } else {
         self.emptyStateView.hidden = YES;

@@ -1,13 +1,25 @@
 #import <UIKit/UIKit.h>
 
-// FCL风格左侧边栏 - 功能菜单
+#define sidebarNavController ((UINavigationController *)self.splitViewController.viewControllers[0])
+#define sidebarViewController ((LauncherMenuViewController *)sidebarNavController.viewControllers[0])
 
-@interface LauncherMenuViewController : UIViewController
+@interface LauncherMenuCustomItem : NSObject
+@property(nonatomic) NSString *title, *imageName;
+@property(nonatomic, copy) void (^action)(void);
+@property(nonatomic) NSArray<UIViewController *> *vcArray;
+@end
 
-// 菜单项点击回调
-@property(nonatomic, copy) void (^onMenuItemSelected)(NSInteger index, NSString *title);
+@interface LauncherMenuViewController : UITableViewController
 
-// 刷新账户信息
+@property(nonatomic) UIButton *accountButton;
+@property(nonatomic) UIBarButtonItem *accountBtnItem;
+@property(nonatomic) BOOL isInitialVc;
+
+- (void)restoreHighlightedSelection;
+// sender: the account button, or the Play button (UIButton/UIBarButtonItem) to continue launching after login
+- (void)selectAccount:(id)sender;
 - (void)updateAccountInfo;
+- (UIBarButtonItem *)drawAccountButton;
+- (void)openViewControllerOfClass:(Class)vcClass;
 
 @end

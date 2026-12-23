@@ -13,11 +13,6 @@ BOOL getPrefBool(NSString *key);
 float getPrefFloat(NSString *key);
 NSInteger getPrefInt(NSString *key);
 
-/// ★ [UI-LAYOUT-MIGRATE] UI 布局唯一解析函数：@"vs"（标准）或 @"card"（卡片）。
-/// 按物理机型判定，不读遗留的 general.ui_layout（该键已被启动迁移纠正）。
-/// 所有需要"当前布局"的调用方都应走这里，避免各读各的。
-NSString *ameResolveUILayout(void);
-
 /// ★ [TC-MOVEVIEW-MIGRATE] 「视角摇晃/移动视角」唯一解析函数。
 /// 功能已移除，恒返回 NO（存量 control.mod_touch_moveview_enable=enable 已被启动迁移写回）。
 BOOL ameResolveTouchMoveViewEnabled(void);

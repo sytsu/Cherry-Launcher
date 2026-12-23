@@ -169,21 +169,6 @@ BOOL getPrefBool(NSString *key) {
 
 #pragma mark - ★ [UI-LAYOUT-MIGRATE] / [TC-MOVEVIEW-MIGRATE] 统一解析函数
 
-/// ★ [UI-LAYOUT-MIGRATE] UI 布局唯一解析函数。
-/// 返回 @"vs"（标准，LauncherRootViewController）或 @"card"（卡片，LauncherCardLayoutViewController）。
-/// 按【物理机型】判定，不读遗留的 general.ui_layout —— 该键的值已在启动最早期被
-/// PLPreferences 迁移（iPhone 上的 card 主动写回 vs）。若今后确需读该键，请只在本
-/// 函数内读，让所有调用方（SceneDelegate 等）走同一解析口径，避免"各读各的"。
-NSString *ameResolveUILayout(void) {
-    NSString *model = [[UIDevice currentDevice].model lowercaseString];
-    BOOL isPad = [model containsString:@"ipad"];
-    if (!isPad && !([model containsString:@"iphone"] || [model containsString:@"ipod"])) {
-        // 未识别机型（模拟器）：idiom 兜底（此时 hook 尚未按机型分叉）。
-        isPad = (UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad);
-    }
-    return isPad ? @"card" : @"vs";
-}
-
 /// ★ [TC-MOVEVIEW-MIGRATE] 「视角摇晃/移动视角」唯一解析函数。
 /// 该功能已移除：无论存量 control.mod_touch_moveview_enable 存什么，一律返回 NO。
 /// 启动迁移（PLPreferences）已把库里的 enable 主动写回 disable；这里是运行期口径保证，

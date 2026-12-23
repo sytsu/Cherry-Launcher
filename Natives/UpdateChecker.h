@@ -22,7 +22,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// 正式版检查：访问 /releases/latest 接口，GitHub 自动返回最新的非 pre-release。
 /// 该接口在仓库「只有 pre-release」时会返回 404，此时自动回退到 /releases 列表
 /// 取最新一条（isPrerelease = YES），避免直接判定为"检查失败"。
-/// 项目地址：https://github.com/herbrine8403/Amethyst-iOS-MyRemastered
+/// 项目地址：https://github.com/sytsu/Cherry-Launcher
 @interface UpdateChecker : NSObject
 
 /// 仓库所有者

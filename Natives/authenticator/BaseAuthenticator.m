@@ -23,6 +23,11 @@ static BaseAuthenticator *current = nil;
     return current;
 }
 
++ (BOOL)canDownloadMinecraft {
+    NSDictionary *authData = [self.current authData];
+    return [authData[@"username"] hasPrefix:@"Demo."] || authData[@"xboxGamertag"] != nil;
+}
+
 + (void)setCurrent:(BaseAuthenticator *)auth {
     current = auth;
 }

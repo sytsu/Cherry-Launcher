@@ -8,6 +8,11 @@
 #import "utils.h"
 #import "VersionDataMigration.h"   // ★ [VER-ISOLATE-MIGRATE] 版本隔离数据迁移引擎
 #import "BackgroundManager.h"
+#import "DataPacksManagerViewController.h"
+#import "ModsManagerViewController.h"
+#import "ResourcePacksManagerViewController.h"
+#import "ShadersManagerViewController.h"
+#import "WorldsManagerViewController.h"
 
 @interface LauncherProfileEditorViewController()<UIPickerViewDataSource, UIPickerViewDelegate>
 @property(nonatomic) NSString* oldName;
@@ -210,8 +215,11 @@
               @"type": self.typeTextField,
               @"placeholder": @"(default)"
             }
-        ]
+        ].mutableCopy
     ];
+    if (self.oldName.length > 0) {
+        [(NSMutableArray *)self.prefContents[0] addObjectsFromArray:self.resourceManagerItems];
+    }
 
     [super viewDidLoad];
     // 适配自定义启动器背景：将当前视图控制器透明化，让全局背景（图片/视频）能够透出显示。
@@ -253,6 +261,32 @@
     if (self.versionPickerView && self.versionPickerView.window) {
         [self changeVersionType:nil];
     }
+}
+
+// Content of an existing profile, managed by Air's screens
+- (NSArray<NSDictionary *> *)resourceManagerItems {
+    NSMutableArray *items = [NSMutableArray new];
+    for (NSArray *info in @[
+        @[@"mods", @"puzzlepiece.extension", ModsManagerViewController.class],
+        @[@"shaders", @"sun.max", ShadersManagerViewController.class],
+        @[@"resourcepacks", @"photo.on.rectangle", ResourcePacksManagerViewController.class],
+        @[@"datapacks", @"shippingbox", DataPacksManagerViewController.class],
+        @[@"worlds", @"globe", WorldsManagerViewController.class]
+    ]) {
+        __weak LauncherProfileEditorViewController *weakSelf = self;
+        [items addObject:@{
+            @"key": info[0],
+            @"icon": info[1],
+            @"title": [NSString stringWithFormat:@"resman.%@.title", info[0]],
+            @"type": self.typeButton,
+            @"action": ^void(){
+                ModsManagerViewController *vc = [info[2] new]; // all of them have profileName
+                vc.profileName = weakSelf.oldName;
+                [weakSelf.navigationController pushViewController:vc animated:YES];
+            }
+        }];
+    }
+    return items;
 }
 
 - (void)actionClose {

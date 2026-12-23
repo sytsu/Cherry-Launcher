@@ -1027,7 +1027,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
     }
     NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
     [request setHTTPMethod:@"GET"];
-    [request setValue:@"Air/1.0 (iOS)" forHTTPHeaderField:@"User-Agent"];
+    [request setValue:@"CherryLauncher/1.0 (iOS)" forHTTPHeaderField:@"User-Agent"];
     request.timeoutInterval = 20.0;
 
     NSURLSessionDataTask *task = [[NSURLSession sharedSession] dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {

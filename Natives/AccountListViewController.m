@@ -13,10 +13,9 @@
 #import "AvatarManager.h"
 #import "ios_uikit_bridge.h"
 #import "utils.h"
-// ★ [EDIT3] 头像设置入口:复用既有通知动作(LauncherRightPanelViewController norightPostAction:)。
-#import "LauncherRightPanelViewController.h"
+#import "ImageCropperViewController.h"
 
-@interface AccountListViewController()<ASWebAuthenticationPresentationContextProviding>
+@interface AccountListViewController()<ASWebAuthenticationPresentationContextProviding, UIImagePickerControllerDelegate, UINavigationControllerDelegate>
 
 @property(nonatomic, strong) NSMutableArray *accountList;
 @property(nonatomic) ASWebAuthenticationSession *authVC;
@@ -90,23 +89,6 @@
 #pragma mark - ★ [ACCOUNTBACK] 返回键(账户链路“进得去出不来”修复)
 
 /// ★ [ACCOUNTBACK] 每次出现时保证本页有一个**可用的返回出口**。
-///
-/// 根因(实查,见 _EDITMODE_REPORT.md ①):
-///   showAccountManager(LauncherRootViewController.m:848 / LauncherCardLayoutViewController.m:989)
-///   把本页作为**一个全新 UINavigationController 的根**(initWithRootViewController:)塞进中间内容区。
-///   根视图控制器没有可 pop 的上级 ⇒ UIKit 不会给返回键,导航栏虽然可见却是一个空壳
-///   ⇒ 用户从主页进得来、出不去。
-///
-/// 修法(不改任何账户业务逻辑,只补出口):
-///   ① 确认本页确实是“导航栈根、没有系统返回键”时,注入一枚「返回」左键;
-///      点击只发既有通知 ShowHomePage —— RootVC(:602) / CardLayoutVC(:752) 都已监听
-///      并切回主页,故不依赖具体宿主类,也不用复制任何导航代码。
-///   ② 顺带把承载本页的那个 nav 的导航栏显示出来(navigationBarHidden = NO)。
-///      ★ 这里**故意不做 viewWillDisappear 还原**:该 nav 是 showAccountManager 为账户链路
-///        临时新建、且只服务这一条链路的私有容器;若在 disappear 时还原成 hidden,
-///        紧接着 push 上来的登录页(AccountLoginViewController)就会丢掉系统返回键 ——
-///        那正是本任务要修的毛病。作用域仅限这条私有 nav,不会影响别的页面。
-///   ③ 触发时机放在 viewWillAppear:此时 navigationController 关系已经建立。
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
     // ★ [ACCT-DUP] 从登录方式页 pop 回来时解除「添加账户」重入锁（入口在 push 前置位）。
@@ -175,14 +157,6 @@
     nav.navigationBar.userInteractionEnabled = YES;
     if (self.navigationItem.leftBarButtonItem) self.navigationItem.leftBarButtonItem.enabled = YES;
 
-    // ★ [EDIT3] 自定义头像菜单的**新入口**:本页 = 点头像进入的「账户管理」页。
-    //   原来“长按主页欢迎卡头像”才能弹出的自定义头像菜单(导入 / 清除),其长按触发器已让位给
-    //   “长按进编辑模式”(见 LauncherNewsViewController.m ★[EDIT3]);为不丢功能,在此给一颗
-    //   明确可见的右键「自定义头像」:点击**只** post 既有动作名 avatarMenu ⇒ 仍由
-    //   LauncherRightPanelViewController 的 showAvatarMenu: 原实现弹出,菜单项/回调/账户校验/
-    //   裁剪保存链路一律不动;本页不复制任何头像逻辑。
-    //   幂等:已注入过就不再注入。按钮挂在本 VC 的 navigationItem 上 ⇒ 只有本页可见,
-    //   push 出去的登录页用的是它自己的 navigationItem,不受影响。
     if (!self.navigationItem.rightBarButtonItem) {
         UIBarButtonItem *avatarItem = [[UIBarButtonItem alloc] initWithTitle:localize(@"i18n_str_416", @"自定义头像")
                                                                       style:UIBarButtonItemStylePlain
@@ -208,16 +182,103 @@
     // ③ 横屏时灵动岛在侧边(≈59pt):左键由系统导航栏摆放在 safeAreaLayoutGuide 内,天然不会被岛压住。
 }
 
-/// ★ [ACCOUNTBACK] 「返回」= 回主页。只发既有通知,不动任何账户业务(登录/登出/头像/用户名)。
 - (void)ameAccountBackToHomeTapped {
-    [[NSNotificationCenter defaultCenter] postNotificationName:@"ShowHomePage" object:nil];
+    [self dismissViewControllerAnimated:YES completion:nil];
 }
 
-/// ★ [EDIT3] 「自定义头像」= 弹自定义头像菜单(导入 / 清除)。
-///   只转发到既有动作名 avatarMenu ⇒ LauncherRightPanelViewController 的 showAvatarMenu: 原实现,
-///   菜单选项、回调、账户校验、裁剪/保存链路一律不变;本页不复制任何头像逻辑。
+#pragma mark - 自定义头像
+
 - (void)ameAccountAvatarSettingsTapped {
-    [LauncherRightPanelViewController norightPostAction:@"avatarMenu"];
+    BaseAuthenticator *currentAuth = BaseAuthenticator.current;
+    NSString *accountId = currentAuth.authData[@"accountId"];
+    if (!accountId || accountId.length == 0) {
+        showDialog(localize(@"i18n_str_357", nil), localize(@"i18n_str_415", nil));
+        return;
+    }
+
+    BOOL hasCustom = [[AvatarManager sharedManager] hasCustomAvatarForAccount:accountId];
+
+    UIAlertController *sheet = [UIAlertController alertControllerWithTitle:localize(@"i18n_str_416", nil)
+                                                                   message:nil
+                                                            preferredStyle:UIAlertControllerStyleActionSheet];
+    [sheet addAction:[UIAlertAction actionWithTitle:localize(@"i18n_str_417", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
+        [self openAvatarImagePicker];
+    }]];
+    if (hasCustom) {
+        [sheet addAction:[UIAlertAction actionWithTitle:localize(@"i18n_str_418", nil) style:UIAlertActionStyleDestructive handler:^(UIAlertAction * _Nonnull action) {
+            [[AvatarManager sharedManager] removeAvatarForAccount:accountId];
+            [self avatarDidChange];
+        }]];
+    }
+    [sheet addAction:[UIAlertAction actionWithTitle:localize(@"resman.common.cancel", nil) style:UIAlertActionStyleCancel handler:nil]];
+
+    sheet.popoverPresentationController.barButtonItem = self.navigationItem.rightBarButtonItem;
+    [self presentViewController:sheet animated:YES completion:nil];
+}
+
+- (void)openAvatarImagePicker {
+    UIImagePickerController *picker = [[UIImagePickerController alloc] init];
+    picker.sourceType = UIImagePickerControllerSourceTypePhotoLibrary;
+    picker.delegate = self;
+    [self presentViewController:picker animated:YES completion:nil];
+}
+
+- (void)imagePickerController:(UIImagePickerController *)picker didFinishPickingMediaWithInfo:(NSDictionary<UIImagePickerControllerInfoKey,id> *)info {
+    [picker dismissViewControllerAnimated:YES completion:^{
+        dispatch_async(dispatch_get_main_queue(), ^{
+            UIImage *selectedImage = info[UIImagePickerControllerOriginalImage];
+            if (!selectedImage) {
+                showDialog(localize(@"i18n_str_42", nil), localize(@"i18n_str_368", nil));
+                return;
+            }
+            // 头像需要正方形，非正方形则裁剪
+            if (selectedImage.size.width != selectedImage.size.height) {
+                ImageCropperViewController *cropperVC = [[ImageCropperViewController alloc] initWithImage:selectedImage];
+                __weak typeof(self) weakSelf = self;
+                cropperVC.completionHandler = ^(UIImage * _Nullable croppedImage) {
+                    [weakSelf dismissViewControllerAnimated:YES completion:^{
+                        if (croppedImage) {
+                            [weakSelf saveAvatarImage:croppedImage];
+                        }
+                    }];
+                };
+                UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:cropperVC];
+                nav.modalPresentationStyle = UIModalPresentationFullScreen;
+                [self presentViewController:nav animated:YES completion:nil];
+            } else {
+                [self saveAvatarImage:selectedImage];
+            }
+        });
+    }];
+}
+
+- (void)imagePickerControllerDidCancel:(UIImagePickerController *)picker {
+    [picker dismissViewControllerAnimated:YES completion:nil];
+}
+
+- (void)saveAvatarImage:(UIImage *)image {
+    BaseAuthenticator *currentAuth = BaseAuthenticator.current;
+    NSString *accountId = currentAuth.authData[@"accountId"];
+    if (!accountId || accountId.length == 0) {
+        showDialog(localize(@"i18n_str_42", nil), localize(@"i18n_str_419", nil));
+        return;
+    }
+    __weak typeof(self) weakSelf = self;
+    [[AvatarManager sharedManager] saveAvatarForAccount:accountId image:image withCompletion:^(BOOL success, NSError * _Nullable error) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (success) {
+                [weakSelf avatarDidChange];
+            } else {
+                NSString *msg = error.localizedDescription ?: localize(@"i18n_str_420", nil);
+                showDialog(localize(@"i18n_str_42", nil), msg);
+            }
+        });
+    }];
+}
+
+- (void)avatarDidChange {
+    [self.tableView reloadData];
+    if (self.whenAvatarChanged) self.whenAvatarChanged();
 }
 
 - (void)setupAddAccountButton {
@@ -508,9 +569,6 @@
         }
         NSFileManager *fm = [NSFileManager defaultManager];
         NSString *path = [NSString stringWithFormat:@"%s/accounts/%@.json", getenv("POJAV_HOME"), accountId];
-        if (self.whenDelete != nil) {
-            self.whenDelete(accountId);
-        }
         NSString *xuid = accountData[@"xuid"];
         if (xuid) {
             [MicrosoftAuthenticator clearTokenDataOfProfile:xuid];
@@ -525,6 +583,9 @@
         if ([getPrefObject(@"internal.selected_account") isEqualToString:accountId]) {
             setPrefObject(@"internal.selected_account", @"");
             [BaseAuthenticator setCurrent:nil];
+        }
+        if (self.whenDelete != nil) {
+            self.whenDelete(accountId);
         }
         [self.accountList removeObjectAtIndex:indexPath.row];
         [tableView deleteRowsAtIndexPaths:@[indexPath] withRowAnimation:UITableViewRowAnimationFade];

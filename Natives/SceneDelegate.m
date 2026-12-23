@@ -1,9 +1,9 @@
 #import "SceneDelegate.h"
 #import "ios_uikit_bridge.h"
 #import "utils.h"
-#import "LauncherRootViewController.h"
-#import "LauncherCardLayoutViewController.h"
-#import "AmeRootTabController.h"   // ★ [ROOTTAB] 根标签栏控制器
+#import "LauncherMenuViewController.h"
+#import "LauncherPreferencesViewController.h"
+#import "LauncherSplitViewController.h"
 #import "LauncherLanguageViewController.h"   // ★ [I18N] 语言切换广播/语言选单
 #import "LauncherPreferences.h"
 #import "BackgroundManager.h"
@@ -86,11 +86,6 @@ extern UIWindow *mainWindow;
 
     [self.window makeKeyAndVisible];
 
-    // 立即应用背景（移除原来的 0.1s 延迟）：
-    // 延迟会在启动时露出窗口底色形成"黑条"或"黑闪"。BackgroundManager 在其 init
-    // 中已 loadSavedBackground/loadUISettings，单例首次访问即完成初始化，无需延迟。
-    [[BackgroundManager sharedManager] applyBackgroundToWindow:self.window];
-
     [self showTranslationNoticeIfNeeded];
 
     // 启动时自动检查启动器更新（参照 ZL2 LauncherUpgradeViewModel.checkOnAppStart）。
@@ -132,43 +127,6 @@ extern UIWindow *mainWindow;
 
 #pragma mark - ★ [I18N] 启动器根 UI 安装 / 语言切换重建
 
-// ★ [UI-LAYOUT] 布局按设备自动判定（用户切换入口已移除；旧 general.ui_layout=card 已由
-//   PLPreferences 在启动最早期【主动迁移】为 vs，见 [UI-LAYOUT-MIGRATE]）：
-//   iPhone ⇒ 标准（LauncherRootViewController）；iPad ⇒ 卡片（LauncherCardLayoutViewController）。
-//
-//   为什么不再读 general.ui_layout：该键曾是设置页「UI 布局」的取值（vs/card）。用户可把
-//   iPhone 也设成 card ⇒ iPhone 跑 iPad 的卡片布局 ⇒ 主页错乱（群主报的那个 bug）。旧值
-//   即使仍留在 plist 里也不再影响根 VC 选择 ⇒ 存量 iPhone 不会卡在错乱态。
-//
-//   设备判定必须用【物理机型】(UIDevice.model)，不能用 idiom / traitCollection：
-//   UIKit+hook.m 的 init_hookUIKitConstructor 会把 UIDevice/Screen 的 active idiom 强制
-//   改写成 Pad 或 Phone（见 debug.debug_ipad_ui），那时 realUIIdiom、trait.userInterfaceIdiom
-//   都不可靠。LauncherRootViewController / LauncherCardLayoutViewController 内部也各自用
-//   同一套 UIDevice.model 判定（LauncherRootIsPhysicalPhone / LauncherCardLayoutIsPhysicalPhone），
-//   口径一致。
-// 按设备创建主页容器（willConnect 与语言切换重建共用同一逻辑）。
-// ★ [UI-LAYOUT-MIGRATE] 布局统一走 ameResolveUILayout()（唯一解析函数，见 LauncherPreferences.m）。
-//   它只按物理机型判定，不读遗留的 general.ui_layout —— 该键的 card 值已在启动最早期
-//   被 PLPreferences 迁移（iPhone 上写回 vs），故无论库里存过什么，iPhone 一律标准布局。
-- (UIViewController *)ameMakeLauncherHomeViewController {
-    NSString *layout = ameResolveUILayout();
-    BOOL isPad = [layout isEqualToString:@"card"];
-    // ★ [UI-LAYOUT] 内部回退开关（不暴露给设置 UI，便于以后回退/装机对照）：
-    //   仅 iPad 生效，值 "vs" ⇒ 临时强制标准布局；iPhone 端一律标准 ⇒ 无论配什么都不会
-    //   再出现 card-on-iPhone 错乱。默认空串 = 按设备自动。
-    NSString *force = getPrefObject(@"debug.debug_ui_layout_force");
-    if (isPad && [force isEqualToString:@"vs"]) {
-        NSLog(@"[UI-LAYOUT] iPad debug.debug_ui_layout_force=vs ⇒ standard(Root)");
-        return [[LauncherRootViewController alloc] init];
-    }
-    if (isPad) {
-        NSLog(@"[UI-LAYOUT] device=iPad ⇒ card layout (auto)");
-        return [[LauncherCardLayoutViewController alloc] init];
-    }
-    NSLog(@"[UI-LAYOUT] device=iPhone ⇒ standard layout (auto); legacy general.ui_layout migrated -> vs");
-    return [[LauncherRootViewController alloc] init];
-}
-
 // 安装 / 重建启动器根 UI。pushLanguagePage=YES 时（语言切换后）自动回到「设置 > 语言」
 // 页面，并在新语言下给出确认提示。
 // ★ 为什么整体重建：全启动器 2093 处 localize() 文案，大量在 viewDidLoad / cellForRow
@@ -176,19 +134,16 @@ extern UIWindow *mainWindow;
 //   重新取词 —— 等价于"重启一次界面"，但不动进程、不动运行中的游戏
 //   （SurfaceViewController 不在这棵树里，且切语言只可能发生在启动器设置页）。
 - (void)ameInstallLauncherRootUIWithSettingsLanguagePage:(BOOL)pushLanguagePage {
-    UIViewController *home = [self ameMakeLauncherHomeViewController];
-    AmeRootTabController *tabs = [AmeRootTabController tabControllerWithHomeViewController:home];
-    self.window.rootViewController = tabs;
-    [[BackgroundManager sharedManager] applyBackgroundToWindow:self.window];
+    LauncherSplitViewController *split = [[LauncherSplitViewController alloc] initWithStyle:UISplitViewControllerStyleDoubleColumn];
+    self.window.rootViewController = split;
 
     if (!pushLanguagePage) return;
 
-    const NSUInteger settingsIndex = 4;   // 与 AmeRootTabController 的标签顺序保持一致
-    if (settingsIndex >= tabs.viewControllers.count) return;
-    tabs.selectedIndex = settingsIndex;
-    UIViewController *settingsVC = tabs.viewControllers[settingsIndex];
-    if (![settingsVC isKindOfClass:[UINavigationController class]]) return;
-    UINavigationController *nav = (UINavigationController *)settingsVC;
+    [split loadViewIfNeeded];
+    LauncherMenuViewController *menu = [split.viewControllers[0] viewControllers][0];
+    UINavigationController *nav = split.viewControllers[1];
+    [menu loadViewIfNeeded];
+    [menu openViewControllerOfClass:LauncherPreferencesViewController.class];
 
     LauncherLanguageViewController *lang = [[LauncherLanguageViewController alloc] init];
     [nav pushViewController:lang animated:NO];

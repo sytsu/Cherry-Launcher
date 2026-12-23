@@ -1536,7 +1536,7 @@
     if (name.length == 0) {
         name = info[@"CFBundleName"];
     }
-    return name.length ? name : @"Air";
+    return name.length ? name : @"Cherry Launcher";
 }
 
 - (void)setupHeroHeader {
