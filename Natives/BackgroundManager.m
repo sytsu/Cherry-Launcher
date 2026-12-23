@@ -689,6 +689,15 @@ static BOOL gAmeGlassRimApplyScheduled = NO;
 - (void)makeViewControllerTransparent:(UIViewController *)viewController {
     if (!viewController) return;
     
+    if (self.currentType == BackgroundTypeNone) {
+        // Nothing to show through: a clear sheet would only reveal the screen behind it
+        viewController.view.backgroundColor = UIColor.systemBackgroundColor;
+        for (UIViewController *childVC in viewController.childViewControllers) {
+            [self makeViewControllerTransparent:childVC];
+        }
+        return;
+    }
+
     // Main view - apply effect based on settings
     if (self.uiEffect == BackgroundUIEffectBlur) {
         // 毛玻璃效果 - clear background, let blur show through

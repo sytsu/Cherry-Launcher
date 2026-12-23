@@ -43,7 +43,7 @@ NSString *const PREF_MOD_MIRROR = @"general.mod_mirror";
             @"cosmetica": @YES,
             @"debug_logging": @(!CONFIG_RELEASE),
             @"news_url": @"https://air-api.vercel.app/api/announcements.php",
-            @"download_source": @"bmclapi",
+            @"download_source": @"official",
             // 各资源类型独立下载源（未显式设置时回退到 modrinth）
             @"download_source_mod": @"modrinth",
             @"download_source_shader": @"modrinth",

@@ -17,6 +17,7 @@
 #import "MinecraftResourceUtils.h"
 #import "PickTextField.h"
 #import "PLPickerView.h"
+#import "PLMirrorCenter.h"
 #import "PLProfiles.h"
 #import "UIKit+AFNetworking.h"
 #import "UIKit+hook.h"
@@ -223,23 +224,25 @@ static void *ProgressObserverContext = &ProgressObserverContext;
     AFJSONResponseSerializer *serializer = [AFJSONResponseSerializer serializer];
     [serializer setAcceptableContentTypes:[NSSet setWithObjects:@"application/json", @"text/json", @"text/javascript", @"application/octet-stream", nil]];
     manager.responseSerializer = serializer;
-    NSString *downloadSource = getPrefObject(@"general.download_source");
-    NSString *versionManifestURL;
-    
-    if ([downloadSource isEqualToString:@"bmclapi"]) {
-        versionManifestURL = @"https://bmclapi2.bangbang93.com/mc/game/version_manifest_v2.json";
-    } else {
-        versionManifestURL = @"https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
+    NSURL *manifestURL = [NSURL URLWithString:@"https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"];
+    [self fetchVersionManifestFrom:[PLMirrorCenter candidateURLsForOriginalURL:manifestURL resourceType:PLMirrorResourceTypeGameFile]
+                             index:0 manager:manager];
+}
+
+// Tries each source in turn, so one that is down doesn't leave the list empty
+- (void)fetchVersionManifestFrom:(NSArray<NSURL *> *)urls index:(NSUInteger)index manager:(AFHTTPSessionManager *)manager {
+    if (index >= urls.count) {
+        [self setPlayButtonEnabled:YES];
+        return;
     }
-    
-    [manager GET:versionManifestURL parameters:nil headers:nil progress:nil success:^(NSURLSessionTask *task, NSDictionary *responseObject) {
+    [manager GET:urls[index].absoluteString parameters:nil headers:nil progress:nil success:^(NSURLSessionTask *task, NSDictionary *responseObject) {
         [remoteVersionList addObjectsFromArray:responseObject[@"versions"]];
         NSDebugLog(@"[VersionList] Got %d versions", remoteVersionList.count);
         setPrefObject(@"internal.latest_version", responseObject[@"latest"]);
         [self setPlayButtonEnabled:YES];
     } failure:^(NSURLSessionTask *operation, NSError *error) {
-        NSDebugLog(@"[VersionList] Warning: Unable to fetch version list: %@", error.localizedDescription);
-        [self setPlayButtonEnabled:YES];
+        NSLog(@"[VersionList] Warning: Unable to fetch version list from %@: %@", urls[index].host, error.localizedDescription);
+        [self fetchVersionManifestFrom:urls index:index + 1 manager:manager];
     }];
 }
 
@@ -467,6 +470,8 @@ static void *ProgressObserverContext = &ProgressObserverContext;
                                                    context:ProgressObserverContext];
                 } @catch (NSException *e) {}
                 weakSelf.task = nil;
+                // Only the two "latest" entries: the version list never loaded, so try again
+                if (remoteVersionList.count <= 2) [weakSelf fetchRemoteVersionList];
             });
         };
         [self.task downloadVersion:object];

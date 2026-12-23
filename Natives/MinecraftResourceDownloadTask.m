@@ -343,6 +343,11 @@ static const NSUInteger kMCStageIndexVerify = 5;
     } else if ([versionStr isEqualToString:@"latest-snapshot"]) {
         versionStr = getPrefObject(@"internal.latest_version.snapshot");
     }
+    if (!versionStr) {
+        // The version list never loaded, so "latest" is unknown
+        [self finishDownloadWithErrorString:localize(@"i18n_str_177", nil)];
+        return;
+    }
 
     NSString *path = [NSString stringWithFormat:@"%1$s/versions/%2$@/%2$@.json", getenv("POJAV_GAME_DIR"), versionStr];
     // Find it again to resolve latest-*

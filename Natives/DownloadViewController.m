@@ -10,6 +10,7 @@
 #import "InlineMessageView.h"
 #import "installer/modpack/ModrinthAPI.h"
 #import "installer/modpack/CurseForgeAPI.h"
+#import "PLMirrorCenter.h"
 #import "PLPreferences.h"
 #import "ModService.h"
 #import "ModDependencyResolver.h"
@@ -1889,34 +1890,27 @@ typedef NS_ENUM(NSInteger, ModernAssetType) {
 
 - (void)loadVersionList {
     [self.loadingIndicator startAnimating];
-    
-    NSString *downloadSource = getPrefObject(@"general.download_source");
-    NSString *versionManifestURL;
-    
-    if ([downloadSource isEqualToString:@"bmclapi"]) {
-        versionManifestURL = @"https://bmclapi2.bangbang93.com/mc/game/version_manifest_v2.json";
-    } else {
-        versionManifestURL = @"https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
-    }
-    
-    NSURL *url = [NSURL URLWithString:versionManifestURL];
+    NSURL *url = [NSURL URLWithString:@"https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"];
+    [self loadVersionListFrom:[PLMirrorCenter candidateURLsForOriginalURL:url resourceType:PLMirrorResourceTypeGameFile] index:0];
+}
+
+// Tries each source in turn, so one that is down doesn't leave the list empty
+- (void)loadVersionListFrom:(NSArray<NSURL *> *)urls index:(NSUInteger)index {
     __weak typeof(self) weakSelf = self;
-    NSURLSessionDataTask *task = [[NSURLSession sharedSession] dataTaskWithURL:url completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+    NSURLSessionDataTask *task = [[NSURLSession sharedSession] dataTaskWithURL:urls[index] completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
+        NSDictionary *json = data && !error ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
+        NSArray *versions = [json isKindOfClass:NSDictionary.class] ? json[@"versions"] : nil;
         dispatch_async(dispatch_get_main_queue(), ^{
             __strong typeof(weakSelf) strongSelf = weakSelf;
             if (!strongSelf) return;
+            if (!versions && index + 1 < urls.count) {
+                [strongSelf loadVersionListFrom:urls index:index + 1];
+                return;
+            }
             [strongSelf.loadingIndicator stopAnimating];
-            
-            if (data && !error) {
-                NSError *jsonError;
-                NSDictionary *json = [NSJSONSerialization JSONObjectWithData:data options:0 error:&jsonError];
-                if (json && !jsonError) {
-                    strongSelf.versionList = json[@"versions"];
-                    [strongSelf applyVersionFilter];
-                } else {
-                    strongSelf.emptyLabel.text = localize(@"i18n_str_176", nil);
-                    strongSelf.emptyLabel.hidden = NO;
-                }
+            if (versions) {
+                strongSelf.versionList = versions;
+                [strongSelf applyVersionFilter];
             } else {
                 strongSelf.emptyLabel.text = localize(@"i18n_str_177", nil);
                 strongSelf.emptyLabel.hidden = NO;

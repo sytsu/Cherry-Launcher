@@ -253,7 +253,7 @@ static const NSInteger kNewsPageSize = 24;
     self.collectionView.delegate = self;
     self.collectionView.alwaysBounceVertical = YES;
     [self.collectionView registerClass:[MCNewsCollectionViewCell class] forCellWithReuseIdentifier:@"NewsCell"];
-    self.collectionView.contentInset = UIEdgeInsetsMake(8, 8, 8, 8);
+    self.collectionView.contentInset = UIEdgeInsetsMake(8, 0, 8, 0);
     [self.view addSubview:self.collectionView];
 
     self.refreshControl = [[UIRefreshControl alloc] init];
@@ -329,12 +329,13 @@ static const NSInteger kNewsPageSize = 24;
 
         NSCollectionLayoutGroup *group = [NSCollectionLayoutGroup horizontalGroupWithLayoutSize:[NSCollectionLayoutSize sizeWithWidthDimension:[NSCollectionLayoutDimension fractionalWidthDimension:1.0]
                                                                                                                                              heightDimension:[NSCollectionLayoutDimension estimatedDimension:280]]
-                                                                                      subitems:@[item]];
+                                                                                      subitem:item
+                                                                                        count:2];
         group.interItemSpacing = [NSCollectionLayoutSpacing fixedSpacing:kNewsCardSpacing];
 
         NSCollectionLayoutSection *section = [NSCollectionLayoutSection sectionWithGroup:group];
         section.interGroupSpacing = kNewsCardSpacing;
-        section.contentInsets = NSDirectionalEdgeInsetsMake(0, 0, 0, 0);
+        section.contentInsets = NSDirectionalEdgeInsetsMake(0, 8, 0, 8);
         return section;
     } configuration:config];
 }
