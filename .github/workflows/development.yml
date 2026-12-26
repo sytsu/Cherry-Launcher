@@ -336,8 +336,8 @@ jobs:
         uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: CherryLauncher-${{ matrix.platform_name }}.ipa
-          path: artifacts/CherryLauncher-*-${{ matrix.platform_name }}.ipa
+          name: Cherry-${{ matrix.platform_name }}.ipa
+          path: artifacts/Cherry-*-${{ matrix.platform_name }}.ipa
 
       - name: Upload PojavLauncher.dSYM
         if: matrix.platform_name == 'ios' && success()
@@ -353,7 +353,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          IPA="artifacts/CherryLauncher-$VERSION-ios.ipa"
+          IPA="artifacts/Cherry-$VERSION-ios.ipa"
           ls -l "$IPA"
           gh release create "$GITHUB_REF_NAME" "$IPA" \
-            --title "Cherry Launcher $VERSION" --generate-notes --verify-tag
+            --title "Cherry $VERSION" --generate-notes --verify-tag

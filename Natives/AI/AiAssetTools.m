@@ -168,34 +168,34 @@ static BOOL aiIsLatestAlias(NSString *s) {
 
 - (NSString *)summary {
     if ([_internalName isEqualToString:@"search_resourcepacks"]) {
-        return @"在 Modrinth 搜索资源包。"
-               "\n参数：query（string，必填，搜索关键词）。"
-               "\n返回最多 8 条 JSON 数组 [{slug,title,description,downloads,project_id}]；无结果显示「未找到相关项目」。";
+        return @"Search Modrinth for resource packs. "
+               "\nParameters: query (string, required, search keywords). "
+               "\nReturns a JSON array of up to 8 items [{slug,title,description,downloads,project_id}], or \"No matching projects found\".";
     }
     if ([_internalName isEqualToString:@"search_shaders"]) {
-        return @"在 Modrinth 搜索光影包（着色器）。"
-               "\n参数：query（string，必填，搜索关键词）。"
-               "\n返回最多 8 条 JSON 数组 [{slug,title,description,downloads,project_id}]；无结果显示「未找到相关项目」。";
+        return @"Search Modrinth for shader packs. "
+               "\nParameters: query (string, required, search keywords). "
+               "\nReturns a JSON array of up to 8 items [{slug,title,description,downloads,project_id}], or \"No matching projects found\".";
     }
     if ([_internalName isEqualToString:@"search_datapacks"]) {
-        return @"在 Modrinth 搜索数据包。"
-               "\n参数：query（string，必填，搜索关键词）。"
-               "\n返回最多 8 条 JSON 数组 [{slug,title,description,downloads,project_id}]；无结果显示「未找到相关项目」。";
+        return @"Search Modrinth for data packs. "
+               "\nParameters: query (string, required, search keywords). "
+               "\nReturns a JSON array of up to 8 items [{slug,title,description,downloads,project_id}], or \"No matching projects found\".";
     }
     if ([_internalName isEqualToString:@"search_modpacks"]) {
-        return @"在 Modrinth 搜索整合包。"
-               "\n参数：query（string，必填，搜索关键词）。"
-               "\n返回最多 8 条 JSON 数组 [{slug,title,description,downloads,project_id}]；无结果显示「未找到相关项目」。";
+        return @"Search Modrinth for modpacks. "
+               "\nParameters: query (string, required, search keywords). "
+               "\nReturns a JSON array of up to 8 items [{slug,title,description,downloads,project_id}], or \"No matching projects found\".";
     }
     if ([_internalName isEqualToString:@"search_worlds"]) {
-        return @"在 Modrinth 搜索世界存档。"
-               "\n参数：query（string，必填，搜索关键词）。"
-               "\n返回最多 8 条 JSON 数组 [{slug,title,description,downloads,project_id}]；无结果显示「未找到相关项目」。";
+        return @"Search Modrinth for worlds. "
+               "\nParameters: query (string, required, search keywords). "
+               "\nReturns a JSON array of up to 8 items [{slug,title,description,downloads,project_id}], or \"No matching projects found\".";
     }
     // search_mods
-    return @"在 Modrinth 搜索模组。"
-           "\n参数：query（string，必填，搜索关键词）、facets（string，可选，mod/resourcepack/shaderpack/datapack/world/modpack，默认 mod）。"
-           "\n返回最多 8 条 JSON 数组 [{slug,title,description,downloads,project_id}]；无结果显示「未找到相关项目」。";
+    return @"Search Modrinth for mods. "
+           "\nParameters: query (string, required, search keywords), facets (string, optional, mod/resourcepack/shaderpack/datapack/world/modpack, default mod). "
+           "\nReturns a JSON array of up to 8 items [{slug,title,description,downloads,project_id}], or \"No matching projects found\".";
 }
 
 #pragma mark - 执行
@@ -209,7 +209,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
     NSString *query = [params[@"query"] isKindOfClass:[NSString class]] ? params[@"query"] : @"";
     if (query.length == 0) {
         NSError *err = [NSError errorWithDomain:kAiAssetToolDomain code:400
-                                        userInfo:@{NSLocalizedDescriptionKey: @"缺少必填参数 query（搜索关键词）"}];
+                                        userInfo:@{NSLocalizedDescriptionKey: @"Missing required parameter query (search keywords)"}];
         completion(nil, err);
         return;
     }
@@ -237,7 +237,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
             hits = json;
         }
         if (![hits isKindOfClass:[NSArray class]] || hits.count == 0) {
-            completion(@"未找到相关项目", nil);
+            completion(@"No matching projects found", nil);
             return;
         }
         NSMutableArray *items = [NSMutableArray array];
@@ -261,12 +261,12 @@ static BOOL aiIsLatestAlias(NSString *s) {
             }];
         }
         if (items.count == 0) {
-            completion(@"未找到相关项目", nil);
+            completion(@"No matching projects found", nil);
             return;
         }
         NSData *data = [NSJSONSerialization dataWithJSONObject:items options:0 error:nil];
         NSString *jsonStr = data ? [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding] : @"[]";
-        completion([NSString stringWithFormat:@"%@\n（数据源：%@）", jsonStr, usedSource ?: @"Modrinth"], nil);
+        completion([NSString stringWithFormat:@"%@\n(Source: %@)", jsonStr, usedSource ?: @"Modrinth"], nil);
     }];
 }
 
@@ -306,35 +306,35 @@ static BOOL aiIsLatestAlias(NSString *s) {
 
 - (NSString *)summary {
     if ([_internalName isEqualToString:@"install_resourcepack"]) {
-        return @"从 Modrinth 下载并安装资源包到资源包目录，全自动完成，进度在下载中心展示。"
-               "\n参数：slugOrId（string，必填，Modrinth 项目 slug 或 id）、versionId（string，可选，可传 \"latest\" 表示最新版）、gameVersion（string，可选，按 MC 版本过滤）、instance（string，可选，实例名）、wait（boolean，可选，默认 true；false 时后台下载立即返回，可用 check_downloads 查进度）。"
-               "\n说明：默认源 Modrinth，失败自动切换 MCIM 镜像再回退官方。目录不存在会自动创建。返回安装结果说明。";
+        return @"Download a resource pack from Modrinth and install it in the resource pack folder. Fully automatic; progress is shown in the download center. "
+               "\nParameters: slugOrId (string, required, Modrinth project slug or id), versionId (string, optional, \"latest\" for the newest version), gameVersion (string, optional, filter by MC version), instance (string, optional, instance name), wait (boolean, optional, default true; false downloads in the background and returns immediately, check progress with check_downloads). "
+               "\nNotes: uses Modrinth first, then the MCIM mirror, then the official source again. Creates the folder if it doesn't exist. Returns a description of the result.";
     }
     if ([_internalName isEqualToString:@"install_shader"]) {
-        return @"从 Modrinth 下载并安装光影包到光影目录，全自动完成，进度在下载中心展示。"
-               "\n参数：slugOrId（string，必填，Modrinth 项目 slug 或 id）、versionId（string，可选，可传 \"latest\" 表示最新版）、gameVersion（string，可选，按 MC 版本过滤）、instance（string，可选，实例名）、wait（boolean，可选，默认 true；false 时后台下载立即返回，可用 check_downloads 查进度）。"
-               "\n说明：默认源 Modrinth，失败自动切换 MCIM 镜像再回退官方。若安装 Iris 光影，建议提醒用户把渲染器切换为 Zink。返回安装结果说明。";
+        return @"Download a shader pack from Modrinth and install it in the shader folder. Fully automatic; progress is shown in the download center. "
+               "\nParameters: slugOrId (string, required, Modrinth project slug or id), versionId (string, optional, \"latest\" for the newest version), gameVersion (string, optional, filter by MC version), instance (string, optional, instance name), wait (boolean, optional, default true; false downloads in the background and returns immediately, check progress with check_downloads). "
+               "\nNotes: uses Modrinth first, then the MCIM mirror, then the official source again. For Iris shaders, suggest that the user switches the renderer to Zink. Returns a description of the result.";
     }
     if ([_internalName isEqualToString:@"install_datapack"]) {
-        return @"从 Modrinth 下载并安装数据包到数据包目录，全自动完成，进度在下载中心展示。"
-               "\n参数：slugOrId（string，必填，Modrinth 项目 slug 或 id）、versionId（string，可选，可传 \"latest\" 表示最新版）、gameVersion（string，可选，按 MC 版本过滤）、instance（string，可选，实例名）、wait（boolean，可选，默认 true；false 时后台下载立即返回，可用 check_downloads 查进度）。"
-               "\n说明：默认源 Modrinth，失败自动切换 MCIM 镜像再回退官方。返回安装结果说明。";
+        return @"Download a data pack from Modrinth and install it in the data pack folder. Fully automatic; progress is shown in the download center. "
+               "\nParameters: slugOrId (string, required, Modrinth project slug or id), versionId (string, optional, \"latest\" for the newest version), gameVersion (string, optional, filter by MC version), instance (string, optional, instance name), wait (boolean, optional, default true; false downloads in the background and returns immediately, check progress with check_downloads). "
+               "\nNotes: uses Modrinth first, then the MCIM mirror, then the official source again. Returns a description of the result.";
     }
     if ([_internalName isEqualToString:@"install_game_version"]) {
-        return @"直接下载并安装指定 Minecraft 原版本体（版本 JSON + 库文件 + 资源文件），全自动完成，进度在下载中心实时展示，无需用户操作。"
-               "\n参数：versionId（string，必填，如 1.20.1，也支持 latest-release / latest-snapshot / latest）、wait（boolean，可选，默认 true；false 时后台安装立即返回，可用 check_downloads 查进度）。"
-               "\n说明：版本清单默认从 BMCLAPI 镜像获取，失败自动切换官方源。行为：安装完成后自动创建并选中对应实例。返回安装结果说明。";
+        return @"Download and install a vanilla Minecraft version (version JSON, libraries and assets). Fully automatic; progress is shown live in the download center and the user doesn't need to do anything. "
+               "\nParameters: versionId (string, required, e.g. 1.20.1; also accepts latest-release / latest-snapshot / latest), wait (boolean, optional, default true; false installs in the background and returns immediately, check progress with check_downloads). "
+               "\nNotes: gets the version list from the BMCLAPI mirror and falls back to the official source. Creates and selects a matching instance when finished. Returns a description of the result.";
     }
     if ([_internalName isEqualToString:@"install_loader"]) {
-        return @"直接安装模组加载器（全自动，进度在下载中心展示）。"
-               "\n参数：mcVersion（string，必填，目标 MC 版本）、loaderType（string，必填，fabric/forge/neoforge/quilt/optifine）、loaderVersion（string，可选，可传 \"latest\" 表示最新稳定版，无需先拉版本列表）、instance（string，可选，实例名）、wait（boolean，可选，默认 true；false 时后台安装立即返回，可用 check_downloads 查进度）。"
-               "\n行为：Fabric/Quilt 直接安装——若原版本体未安装会先自动安装原版，随后写入加载器版本 JSON 并注册实例，Fabric 还会自动安装 Fabric API；"
-               "Forge/NeoForge/OptiFine 安装器需要运行 Java 图形安装器/处理器，暂无法全自动，将打开内置下载页引导用户完成。";
+        return @"Install a mod loader (fully automatic; progress is shown in the download center). "
+               "\nParameters: mcVersion (string, required, target MC version), loaderType (string, required, fabric/forge/neoforge/quilt/optifine), loaderVersion (string, optional, \"latest\" for the latest stable version, no need to fetch the version list first), instance (string, optional, instance name), wait (boolean, optional, default true; false installs in the background and returns immediately, check progress with check_downloads). "
+               "\nBehavior: Fabric/Quilt are installed directly. Vanilla is installed first if missing, then the loader's version JSON is written and the instance is registered. Fabric also installs Fabric API. "
+               "The Forge/NeoForge/OptiFine installers need to run a Java graphical installer or processor, which can't be fully automatic yet. For these the built-in download page is opened so the user can finish there.";
     }
     // install_mod
-    return @"从 Modrinth 下载并安装模组到 mods 目录，全自动完成，进度在下载中心展示。"
-           "\n参数：slugOrId（string，必填，Modrinth 项目 slug 或 id）、versionId（string，可选，可传 \"latest\" 表示最新版，无需先拉版本列表）、gameVersion（string，可选，指定 MC 版本过滤，缺省自动取实例当前 MC 版本）、instance（string，可选，实例名）、wait（boolean，可选，默认 true；false 时后台下载立即返回，可用 check_downloads 查进度）。"
-           "\n说明：默认源 Modrinth，失败自动切换 MCIM 镜像再回退官方；若安装 Sodium 会自动连带安装 Podium（或 Podium Port）。返回安装结果说明。";
+    return @"Download a mod from Modrinth and install it in the mods folder. Fully automatic; progress is shown in the download center. "
+           "\nParameters: slugOrId (string, required, Modrinth project slug or id), versionId (string, optional, \"latest\" for the newest version, no need to fetch the version list first), gameVersion (string, optional, filter by MC version, defaults to the instance's MC version), instance (string, optional, instance name), wait (boolean, optional, default true; false downloads in the background and returns immediately, check progress with check_downloads). "
+           "\nNotes: uses Modrinth first, then the MCIM mirror, then the official source again. Installing Sodium also installs Podium (or Podium Port). Returns a description of the result.";
 }
 
 #pragma mark - 执行
@@ -389,14 +389,14 @@ static BOOL aiIsLatestAlias(NSString *s) {
     NSString *slugOrId = [params[@"slugOrId"] isKindOfClass:[NSString class]] ? params[@"slugOrId"] : @"";
     if (slugOrId.length == 0) {
         completion(nil, [NSError errorWithDomain:kAiAssetToolDomain code:400
-                                        userInfo:@{NSLocalizedDescriptionKey: @"缺少必填参数 slugOrId"}]);
+                                        userInfo:@{NSLocalizedDescriptionKey: @"Missing required parameter slugOrId"}]);
         return;
     }
 
     // 目标目录
     NSString *folder = [self resolvedFolderForParams:params];
     if (folder.length == 0) {
-        completion(nil, [NSError errorWithDomain:kAiAssetToolDomain code:500 userInfo:@{NSLocalizedDescriptionKey: @"无法确定安装目录"}]);
+        completion(nil, [NSError errorWithDomain:kAiAssetToolDomain code:500 userInfo:@{NSLocalizedDescriptionKey: @"Can't determine the install folder"}]);
         return;
     }
     // latest 别名：等价于不指定版本（自动选最新 release）
@@ -441,10 +441,10 @@ static BOOL aiIsLatestAlias(NSString *s) {
             // 组装最终完成文案（依赖提醒 + Iris 提醒 + Podium 连带说明）
             void (^finishWithNote)(NSString * _Nullable, NSString * _Nullable podiumNote) = ^(NSString * _Nullable result, NSString * _Nullable podiumNote) {
                 NSMutableString *final = [NSMutableString stringWithString:result ?: @""];
-                if (podiumNote.length > 0) [final appendFormat:@"。%@", podiumNote];
-                [final appendString:@"。注意：可能尚未安装该资源的依赖（前置）Mod，建议先启动 Minecraft 测试；若崩溃可让我读取日志（read_logs），日志会显示缺失哪些前置，我再帮你补装。"];
+                if (podiumNote.length > 0) [final appendFormat:@". %@", podiumNote];
+                [final appendString:@". Note: mods that this one depends on may not be installed yet. Start Minecraft to test it. If it crashes, let me read the logs (read_logs); they show which dependencies are missing and I can install them."];
                 if (isIris) {
-                    [final appendString:@" 提醒：若要运行 Iris 光影包，建议把渲染器切换为 Zink（可用 set_setting 修改）。"];
+                    [final appendString:@" Tip: to use Iris shader packs, switch the renderer to Zink (can be changed with set_setting)."];
                 }
                 completion(final, nil);
             };
@@ -468,8 +468,8 @@ static BOOL aiIsLatestAlias(NSString *s) {
                                                             profile:[AiAssetNetworkUtil resolveProfileName:params]
                                                          completion:^(BOOL podOK, NSString * _Nullable podName, NSString * _Nullable podMsg) {
                             NSString *note = podOK
-                                ? [NSString stringWithFormat:@"已自动连带安装 %@（用于屏蔽 Sodium 的启动器检测，不装会强制崩溃）", podName ?: @"Podium"]
-                                : @"注意：Sodium 需要搭配 Podium 或 Podium Port（屏蔽启动器检测，否则游戏强制崩溃），自动连带安装失败，请让我重试或手动安装";
+                                ? [NSString stringWithFormat:@"Also installed %@ (it blocks Sodium's launcher check; without it the game is forced to crash)", podName ?: @"Podium"]
+                                : @"Note: Sodium needs Podium or Podium Port (they block its launcher check, otherwise the game is forced to crash). Installing it automatically failed. Ask me to try again, or install it yourself";
                             finishWithNote(result, note);
                         }];
                     } else {
@@ -493,9 +493,9 @@ static BOOL aiIsLatestAlias(NSString *s) {
                     }
                     NSMutableString *final = [NSMutableString stringWithString:bgResult ?: @""];
                     if (needsPodium) {
-                        [final appendString:@"。下载完成后将自动连带安装 Podium（或 Podium Port）"];
+                        [final appendString:@". Podium (or Podium Port) will be installed when the download finishes"];
                     }
-                    [final appendString:@"。任务在后台进行，可用 check_downloads 查询进度。"];
+                    [final appendString:@". The task is running in the background; check progress with check_downloads."];
                     completion(final, nil);
                 }
                                           onFinished:^(BOOL success, NSString * _Nullable message) {
@@ -505,7 +505,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
                                                         profile:[AiAssetNetworkUtil resolveProfileName:params]
                                                      completion:^(BOOL podOK, NSString * _Nullable podName, NSString * _Nullable podMsg) {
                         if (!podOK) {
-                            NSLog(@"[AI] Sodium 连带安装 Podium 失败：%@", podMsg ?: @"");
+                            NSLog(@"[AI] Failed to install Podium alongside Sodium: %@", podMsg ?: @"");
                         }
                     }];
                 }];
@@ -525,14 +525,14 @@ static BOOL aiIsLatestAlias(NSString *s) {
         __strong typeof(weakSelf) strongSelf = weakSelf;
         if (!strongSelf) return;
         if (idx >= candidateSlugs.count) {
-            completion(NO, nil, @"Podium 与 Podium Port 均未能安装（Modrinth 未找到适配版本）");
+            completion(NO, nil, @"Neither Podium nor Podium Port could be installed (no compatible version on Modrinth)");
             return;
         }
         NSString *slug = candidateSlugs[idx];
         NSError *err = nil;
         NSString *modsFolder = [[ModService sharedService] ensureModsFolderForProfile:profile error:&err];
         if (modsFolder.length == 0) {
-            completion(NO, nil, @"无法确定 mods 目录");
+            completion(NO, nil, @"Can't determine the mods folder");
             return;
         }
         [strongSelf fetchVersionsForSlug:slug
@@ -583,7 +583,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
         }
         NSArray *versions = [json isKindOfClass:[NSArray class]] ? json : nil;
         if (versions.count == 0) {
-            completion(nil, nil, nil, [NSError errorWithDomain:kAiAssetToolDomain code:404 userInfo:@{NSLocalizedDescriptionKey: @"该项目暂无可用版本"}]);
+            completion(nil, nil, nil, [NSError errorWithDomain:kAiAssetToolDomain code:404 userInfo:@{NSLocalizedDescriptionKey: @"This project has no available versions"}]);
             return;
         }
         // gameVersion 兼容性过滤（Modrinth 版本对象的 game_versions 数组）
@@ -598,7 +598,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
             }
             if (filtered.count == 0) {
                 completion(nil, nil, nil, [NSError errorWithDomain:kAiAssetToolDomain code:404
-                                                        userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"未找到适配 MC %@ 的版本，可换用 versionId 指定版本重试", gameVersion]}]);
+                                                        userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"No version for MC %@ was found. Try again with a specific versionId", gameVersion]}]);
                 return;
             }
             versions = filtered;
@@ -611,7 +611,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
             }
             if (!chosen) {
                 completion(nil, nil, nil, [NSError errorWithDomain:kAiAssetToolDomain code:404
-                                                           userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"未找到版本 %@", versionId]}]);
+                                                           userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"Version %@ not found", versionId]}]);
                 return;
             }
         } else {
@@ -626,7 +626,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
         NSArray *files = [chosen isKindOfClass:[NSDictionary class]] ? chosen[@"files"] : nil;
         NSDictionary *file = ([files isKindOfClass:[NSArray class]] && files.count > 0) ? files[0] : nil;
         if (![file isKindOfClass:[NSDictionary class]]) {
-            completion(nil, nil, nil, [NSError errorWithDomain:kAiAssetToolDomain code:404 userInfo:@{NSLocalizedDescriptionKey: @"所选版本无可用文件"}]);
+            completion(nil, nil, nil, [NSError errorWithDomain:kAiAssetToolDomain code:404 userInfo:@{NSLocalizedDescriptionKey: @"The selected version has no usable file"}]);
             return;
         }
         NSString *fileURLStr = file[@"url"];
@@ -639,7 +639,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
         NSURL *fileURL = [NSURL URLWithString:[fileURLStr isKindOfClass:[NSString class]] ? fileURLStr : @""];
         if (![filename isKindOfClass:[NSString class]]) filename = @"download";
         if (!fileURL) {
-            completion(nil, nil, nil, [NSError errorWithDomain:kAiAssetToolDomain code:404 userInfo:@{NSLocalizedDescriptionKey: @"下载地址无效"}]);
+            completion(nil, nil, nil, [NSError errorWithDomain:kAiAssetToolDomain code:404 userInfo:@{NSLocalizedDescriptionKey: @"Invalid download address"}]);
             return;
         }
         completion(filename, fileURL, sha1, nil);
@@ -653,16 +653,16 @@ static BOOL aiIsLatestAlias(NSString *s) {
     NSString *versionId = [params[@"versionId"] isKindOfClass:[NSString class]] ? params[@"versionId"] : @"";
     if (versionId.length == 0) {
         completion(nil, [NSError errorWithDomain:kAiAssetToolDomain code:400
-                                        userInfo:@{NSLocalizedDescriptionKey: @"缺少必填参数 versionId"}]);
+                                        userInfo:@{NSLocalizedDescriptionKey: @"Missing required parameter versionId"}]);
         return;
     }
 
     // wait=false：后台安装，立即返回（结果不回调，进度可用 check_downloads 查询）
     if (!aiWaitRequested(params)) {
-        completion([NSString stringWithFormat:@"已在后台开始安装 MC %@（版本 JSON、库文件、资源文件），任务将注册到下载中心，可随时用 check_downloads 查看进度；安装完成后会自动创建并选中对应实例。", versionId], nil);
+        completion([NSString stringWithFormat:@"Started installing MC %@ in the background (version JSON, libraries and assets). It appears in the download center and you can check progress any time with check_downloads. A matching instance will be created and selected when it finishes.", versionId], nil);
         [AiAssetInstaller installVanillaVersionId:versionId completion:^(BOOL bgSuccess, NSString * _Nullable bgMessage) {
             if (!bgSuccess) {
-                NSLog(@"[AI] 后台安装 MC %@ 失败：%@", versionId, bgMessage ?: @"");
+                NSLog(@"[AI] Background install of MC %@ failed: %@", versionId, bgMessage ?: @"");
             }
         }];
         return;
@@ -672,10 +672,10 @@ static BOOL aiIsLatestAlias(NSString *s) {
     // 用户可在下载中心实时查看；无需打开下载页引导手动操作。
     [AiAssetInstaller installVanillaVersionId:versionId completion:^(BOOL success, NSString * _Nullable message) {
         if (success) {
-            completion([NSString stringWithFormat:@"MC %@ 本体已安装完成（版本 JSON、库文件、资源文件均已就绪），并已创建并选中对应实例。", versionId], nil);
+            completion([NSString stringWithFormat:@"MC %@ is installed (version JSON, libraries and assets are ready), and a matching instance was created and selected.", versionId], nil);
         } else {
             completion(nil, [NSError errorWithDomain:kAiAssetToolDomain code:500
-                                            userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"安装 MC %@ 失败：%@", versionId, message ?: @"未知错误"]}]);
+                                            userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"Failed to install MC %@: %@", versionId, message ?: @"Unknown error"]}]);
         }
     }];
 }
@@ -687,13 +687,13 @@ static BOOL aiIsLatestAlias(NSString *s) {
     NSString *mcVersion = [params[@"mcVersion"] isKindOfClass:[NSString class]] ? params[@"mcVersion"] : @"";
     NSString *loaderType = [params[@"loaderType"] isKindOfClass:[NSString class]] ? [params[@"loaderType"] lowercaseString] : @"";
     if (mcVersion.length == 0) {
-        completion(nil, [NSError errorWithDomain:kAiAssetToolDomain code:400 userInfo:@{NSLocalizedDescriptionKey: @"缺少必填参数 mcVersion"}]);
+        completion(nil, [NSError errorWithDomain:kAiAssetToolDomain code:400 userInfo:@{NSLocalizedDescriptionKey: @"Missing required parameter mcVersion"}]);
         return;
     }
     NSSet *validLoaders = [NSSet setWithObjects:@"fabric", @"forge", @"neoforge", @"quilt", @"optifine", nil];
     if (![validLoaders containsObject:loaderType]) {
         completion(nil, [NSError errorWithDomain:kAiAssetToolDomain code:400
-                                        userInfo:@{NSLocalizedDescriptionKey: @"loaderType 必须为 fabric / forge / neoforge / quilt / optifine 之一"}]);
+                                        userInfo:@{NSLocalizedDescriptionKey: @"loaderType must be one of fabric / forge / neoforge / quilt / optifine"}]);
         return;
     }
 
@@ -711,9 +711,9 @@ static BOOL aiIsLatestAlias(NSString *s) {
 
     [AiAssetNetworkUtil postShowDownloadPage];
     if (!installed) {
-        completion([NSString stringWithFormat:@"%@ 安装器需要运行 Java 图形安装器，暂无法全自动。MC %@ 本体也尚未安装，已为你打开下载页，请先安装 MC 本体，再在页面中安装 %@。", [loaderType capitalizedString], mcVersion, loaderType], nil);
+        completion([NSString stringWithFormat:@"The %@ installer needs a Java graphical installer, so it can't be fully automatic yet. MC %@ isn't installed either. The download page is now open: install Minecraft first, then install %@ on that page.", [loaderType capitalizedString], mcVersion, loaderType], nil);
     } else {
-        completion([NSString stringWithFormat:@"%@ 安装器需要运行 Java 图形安装器，暂无法全自动。MC %@ 已就绪，已为你打开下载页，请在页面中安装 %@ 加载器。", [loaderType capitalizedString], mcVersion, loaderType], nil);
+        completion([NSString stringWithFormat:@"The %@ installer needs a Java graphical installer, so it can't be fully automatic yet. MC %@ is ready. The download page is now open: install the %@ loader on that page.", [loaderType capitalizedString], mcVersion, loaderType], nil);
     }
 }
 
@@ -737,7 +737,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
 
     // wait=false：后台安装，立即返回；后续 completion 全部吞掉（下载中心/check_downloads 可查进度）
     if (!aiWaitRequested(params)) {
-        completion([NSString stringWithFormat:@"已在后台开始安装 %@ 加载器（MC %@）：将自动预装原版本体（如未安装）、写入加载器版本 JSON 并注册实例%@，任务进度可在下载中心或通过 check_downloads 查看。", displayName, mcVersion, isQuilt ? @"" : @"、自动安装 Fabric API"], nil);
+        completion([NSString stringWithFormat:@"Started installing the %@ loader in the background (MC %@). This installs vanilla first if needed, writes the loader's version JSON and registers the instance%@. Follow progress in the download center or with check_downloads.", displayName, mcVersion, isQuilt ? @"" : @", and installs Fabric API"], nil);
         completion = ^(NSString * _Nullable r, NSError * _Nullable e) {
             // 后台执行：终态结果不回传（进度与结果均可见于下载中心）
         };
@@ -778,7 +778,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
     [AiAssetInstaller installVanillaVersionId:mcVersion completion:^(BOOL success, NSString * _Nullable message) {
         if (!success) {
             completion(nil, [NSError errorWithDomain:kAiAssetToolDomain code:500
-                                            userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"自动预装 MC %@ 本体失败：%@（无法继续安装 %@）", mcVersion, message ?: @"未知错误", displayName]}]);
+                                            userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"Failed to install MC %@ first: %@ (can't continue installing %@)", mcVersion, message ?: @"Unknown error", displayName]}]);
             return;
         }
         continueWithLoader();
@@ -813,7 +813,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
                                                                iconURL:nil];
         if (!task) {
             completion(nil, [NSError errorWithDomain:kAiAssetToolDomain code:500
-                                            userInfo:@{NSLocalizedDescriptionKey: @"注册加载器安装任务失败"}]);
+                                            userInfo:@{NSLocalizedDescriptionKey: @"Failed to register the loader install task"}]);
             return;
         }
         [manager setTaskWithId:task.taskId stages:PLTaskStagesFabricExtra()];
@@ -829,7 +829,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
         if (!profileURL) {
             [manager updateTaskWithId:task.taskId stageAtIndex:profileStage status:PLTaskStageStatusFailed];
             NSError *err = [NSError errorWithDomain:kAiAssetToolDomain code:400
-                                        userInfo:@{NSLocalizedDescriptionKey: @"加载器 profile 地址无效"}];
+                                        userInfo:@{NSLocalizedDescriptionKey: @"Invalid loader profile address"}];
             [manager setTaskWithId:task.taskId completedWithError:err];
             completion(nil, err);
             return;
@@ -840,7 +840,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
                 [manager updateTaskWithId:task.taskId stageAtIndex:profileStage status:PLTaskStageStatusFailed];
                 [manager updateTaskWithId:task.taskId stageAtIndex:profileStage progress:0 message:pError.localizedDescription];
                 NSError *err = pError ?: [NSError errorWithDomain:kAiAssetToolDomain code:2
-                                                         userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"获取 %@ profile 失败", displayName]}];
+                                                         userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"Failed to get the %@ profile", displayName]}];
                 [manager setTaskWithId:task.taskId completedWithError:err];
                 completion(nil, err);
                 return;
@@ -856,7 +856,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
             if (versionId.length == 0) {
                 [manager updateTaskWithId:task.taskId stageAtIndex:jsonStage status:PLTaskStageStatusFailed];
                 NSError *err = [NSError errorWithDomain:kAiAssetToolDomain code:3
-                                                userInfo:@{NSLocalizedDescriptionKey: @"profile JSON 缺少版本 id"}];
+                                                userInfo:@{NSLocalizedDescriptionKey: @"The profile JSON has no version id"}];
                 [manager setTaskWithId:task.taskId completedWithError:err];
                 completion(nil, err);
                 return;
@@ -875,7 +875,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
             if (!jsonData || ![jsonData writeToFile:jsonPath options:NSDataWritingAtomic error:&saveError]) {
                 [manager updateTaskWithId:task.taskId stageAtIndex:jsonStage status:PLTaskStageStatusFailed];
                 NSError *err = [NSError errorWithDomain:kAiAssetToolDomain code:4
-                                                userInfo:@{NSLocalizedDescriptionKey: saveError.localizedDescription ?: @"写入版本 JSON 失败"}];
+                                                userInfo:@{NSLocalizedDescriptionKey: saveError.localizedDescription ?: @"Failed to write the version JSON"}];
                 [manager setTaskWithId:task.taskId completedWithError:err];
                 completion(nil, err);
                 return;
@@ -907,14 +907,14 @@ static BOOL aiIsLatestAlias(NSString *s) {
                     }
                     [manager setTaskWithId:task.taskId completedWithError:nil];
                     NSString *result = apiOK
-                        ? [NSString stringWithFormat:@"%@ %@ 已安装完成（MC %@），并已自动安装 Fabric API，实例已创建并选中。", displayName, resolvedLoaderVersion, mcVersion]
-                        : [NSString stringWithFormat:@"%@ %@ 已安装完成（MC %@），实例已创建并选中；但 Fabric API 自动安装失败：%@，可让我重新安装或手动处理。", displayName, resolvedLoaderVersion, mcVersion, apiMessage ?: @"未知原因"];
+                        ? [NSString stringWithFormat:@"%@ %@ is installed (MC %@) along with Fabric API. The instance was created and selected.", displayName, resolvedLoaderVersion, mcVersion]
+                        : [NSString stringWithFormat:@"%@ %@ is installed (MC %@) and the instance was created and selected, but Fabric API failed to install: %@. Ask me to try again, or install it yourself.", displayName, resolvedLoaderVersion, mcVersion, apiMessage ?: @"Unknown reason"];
                     completion(result, nil);
                 }];
             } else {
                 [manager updateTaskWithId:task.taskId stageAtIndex:libsStage status:PLTaskStageStatusSkipped];
                 [manager setTaskWithId:task.taskId completedWithError:nil];
-                completion([NSString stringWithFormat:@"Quilt %@ 已安装完成（MC %@），实例已创建并选中。", resolvedLoaderVersion, mcVersion], nil);
+                completion([NSString stringWithFormat:@"Quilt %@ is installed (MC %@). The instance was created and selected.", resolvedLoaderVersion, mcVersion], nil);
             }
         }];
     };
@@ -929,12 +929,12 @@ static BOOL aiIsLatestAlias(NSString *s) {
     NSURL *listURL = [NSURL URLWithString:listURLStr];
     if (!listURL) {
         completion(nil, [NSError errorWithDomain:kAiAssetToolDomain code:400
-                                        userInfo:@{NSLocalizedDescriptionKey: @"加载器版本列表地址无效"}]);
+                                        userInfo:@{NSLocalizedDescriptionKey: @"Invalid address for the loader version list"}]);
         return;
     }
     [AiAssetNetworkUtil getJSONFromURL:listURL completion:^(id _Nullable json, NSError * _Nullable error) {
         if (error) {
-            NSLog(@"[AI] %@ 加载器版本列表请求失败（URL: %@，错误: %@）", displayName, listURLStr, error);
+            NSLog(@"[AI] %@ loader version list request failed (URL: %@, error: %@)", displayName, listURLStr, error);
             completion(nil, error);
             return;
         }
@@ -942,9 +942,9 @@ static BOOL aiIsLatestAlias(NSString *s) {
         if (list.count == 0) {
             // 响应非数组或为空：打印实际类型与响应摘要，便于定位镜像劫持/错误网关
             NSString *body = [json isKindOfClass:[NSDictionary class]] ? [[NSString alloc] initWithData:[NSJSONSerialization dataWithJSONObject:json options:0 error:nil] encoding:NSUTF8StringEncoding] : ([json isKindOfClass:[NSString class]] ? json : NSStringFromClass([json class]));
-            NSLog(@"[AI] %@ 加载器版本列表为空（URL: %@，响应类型: %@，内容: %@）", displayName, listURLStr, NSStringFromClass([json class]), [body substringToIndex:MIN(body.length, 200)]);
+            NSLog(@"[AI] %@ loader version list is empty (URL: %@, response type: %@, content: %@)", displayName, listURLStr, NSStringFromClass([json class]), [body substringToIndex:MIN(body.length, 200)]);
             completion(nil, [NSError errorWithDomain:kAiAssetToolDomain code:404
-                                            userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"MC %@ 暂无可用 %@ 加载器版本", mcVersion, displayName]}]);
+                                            userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"MC %@ has no available %@ loader version", mcVersion, displayName]}]);
             return;
         }
         // 关键修复（install_loader "latest" 无法解析版本）：Fabric/Quilt meta 版本在嵌套的
@@ -971,9 +971,9 @@ static BOOL aiIsLatestAlias(NSString *s) {
             else if ([first[@"version"] isKindOfClass:[NSString class]] && [first[@"version"] length] > 0) picked = first[@"version"];
         }
         if (picked.length == 0) {
-            NSLog(@"[AI] 无法解析 %@ 加载器版本号（URL: %@，已遍历 %lu 个条目，首个条目: %@）", displayName, listURLStr, (unsigned long)list.count, list.firstObject);
+            NSLog(@"[AI] Can't parse the %@ loader version (URL: %@, checked %lu entries, first entry: %@)", displayName, listURLStr, (unsigned long)list.count, list.firstObject);
             completion(nil, [NSError errorWithDomain:kAiAssetToolDomain code:404
-                                            userInfo:@{NSLocalizedDescriptionKey: @"无法解析加载器版本号"}]);
+                                            userInfo:@{NSLocalizedDescriptionKey: @"Can't parse the loader version"}]);
             return;
         }
         startWithLoaderVersion(picked);
@@ -986,7 +986,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
     NSError *err = nil;
     NSString *modsFolder = [[ModService sharedService] ensureModsFolderForProfile:[AiAssetNetworkUtil resolveProfileName:@{}] error:&err];
     if (modsFolder.length == 0) {
-        completion(NO, @"无法确定 mods 目录");
+        completion(NO, @"Can't determine the mods folder");
         return;
     }
     [self fetchVersionsForSlug:@"fabric-api"
@@ -1022,23 +1022,23 @@ static BOOL aiIsLatestAlias(NSString *s) {
 
 + (void)getJSONFromURL:(NSURL *)url completion:(void (^)(id _Nullable, NSError * _Nullable))completion {
     if (!url) {
-        if (completion) completion(nil, [NSError errorWithDomain:kAiAssetToolDomain code:400 userInfo:@{NSLocalizedDescriptionKey: @"URL 为空"}]);
+        if (completion) completion(nil, [NSError errorWithDomain:kAiAssetToolDomain code:400 userInfo:@{NSLocalizedDescriptionKey: @"The URL is empty"}]);
         return;
     }
     NSMutableURLRequest *request = [NSMutableURLRequest requestWithURL:url];
     [request setHTTPMethod:@"GET"];
-    [request setValue:@"CherryLauncher/1.0 (iOS)" forHTTPHeaderField:@"User-Agent"];
+    [request setValue:@"Cherry/1.0 (iOS)" forHTTPHeaderField:@"User-Agent"];
     request.timeoutInterval = 20.0;
 
     NSURLSessionDataTask *task = [[NSURLSession sharedSession] dataTaskWithRequest:request completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
         dispatch_async(dispatch_get_main_queue(), ^{
             if (error || !data) {
-                if (completion) completion(nil, error ?: [NSError errorWithDomain:kAiAssetToolDomain code:1 userInfo:@{NSLocalizedDescriptionKey: @"网络请求失败"}]);
+                if (completion) completion(nil, error ?: [NSError errorWithDomain:kAiAssetToolDomain code:1 userInfo:@{NSLocalizedDescriptionKey: @"Network request failed"}]);
                 return;
             }
             NSInteger status = [(NSHTTPURLResponse *)response statusCode];
             if (status < 200 || status >= 300) {
-                NSString *msg = (status == 404) ? @"资源不存在（404）" : [NSString stringWithFormat:@"请求失败（HTTP %ld）", (long)status];
+                NSString *msg = (status == 404) ? @"Resource not found (404)" : [NSString stringWithFormat:@"Request failed (HTTP %ld)", (long)status];
                 if (completion) completion(nil, [NSError errorWithDomain:kAiAssetToolDomain code:status userInfo:@{NSLocalizedDescriptionKey: msg}]);
                 return;
             }
@@ -1067,13 +1067,13 @@ static BOOL aiIsLatestAlias(NSString *s) {
                        completion:(void (^)(id _Nullable json, NSString * _Nullable usedSource, NSError * _Nullable error))completion {
     if (!completion) return;
     if (path.length == 0) {
-        completion(nil, nil, [NSError errorWithDomain:kAiAssetToolDomain code:400 userInfo:@{NSLocalizedDescriptionKey: @"Modrinth API 路径为空"}]);
+        completion(nil, nil, [NSError errorWithDomain:kAiAssetToolDomain code:400 userInfo:@{NSLocalizedDescriptionKey: @"The Modrinth API path is empty"}]);
         return;
     }
     if (index >= bases.count) {
-        NSString *detail = lastError.localizedDescription ?: @"未知错误";
+        NSString *detail = lastError.localizedDescription ?: @"Unknown error";
         completion(nil, nil, [NSError errorWithDomain:kAiAssetToolDomain code:1
-                                             userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"Modrinth 官方源与 MCIM 镜像均不可用：%@", detail]}]);
+                                             userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"Neither Modrinth nor the MCIM mirror is available: %@", detail]}]);
         return;
     }
     NSURL *url = [NSURL URLWithString:[bases[index] stringByAppendingString:path]];
@@ -1083,7 +1083,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
     }
     [self getJSONFromURL:url completion:^(id _Nullable json, NSError * _Nullable error) {
         if (json) {
-            NSString *source = [bases[index] containsString:@"mcimirror"] ? @"Modrinth(MCIM镜像)" : @"Modrinth";
+            NSString *source = [bases[index] containsString:@"mcimirror"] ? @"Modrinth (MCIM mirror)" : @"Modrinth";
             completion(json, source, nil);
             return;
         }
@@ -1169,9 +1169,9 @@ static BOOL aiIsLatestAlias(NSString *s) {
                              lastError:(NSError * _Nullable)lastError
                              completion:(void (^)(NSDictionary * _Nullable entry, NSError * _Nullable error))completion {
     if (index >= manifestURLStrs.count) {
-        NSString *detail = lastError.localizedDescription ?: @"未知错误";
+        NSString *detail = lastError.localizedDescription ?: @"Unknown error";
         if (completion) completion(nil, [NSError errorWithDomain:kAiAssetToolDomain code:500
-                                                        userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"获取版本清单失败（BMCLAPI 与官方源均不可用）：%@", detail]}]);
+                                                        userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"Failed to get the version list (neither BMCLAPI nor the official source is available): %@", detail]}]);
         return;
     }
     NSURL *manifestURL = [NSURL URLWithString:manifestURLStrs[index]];
@@ -1190,7 +1190,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
         if (versions.count == 0) {
             [self fetchVersionEntryFromManifests:manifestURLStrs index:index + 1 versionId:versionId
                                       lastError:[NSError errorWithDomain:kAiAssetToolDomain code:2
-                                                                  userInfo:@{NSLocalizedDescriptionKey: @"版本清单格式无效"}]
+                                                                  userInfo:@{NSLocalizedDescriptionKey: @"Invalid version list format"}]
                                       completion:completion];
             return;
         }
@@ -1208,7 +1208,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
         }
         if (![target isKindOfClass:[NSString class]] || target.length == 0) {
             if (completion) completion(nil, [NSError errorWithDomain:kAiAssetToolDomain code:404
-                                                            userInfo:@{NSLocalizedDescriptionKey: @"无法解析目标版本号"}]);
+                                                            userInfo:@{NSLocalizedDescriptionKey: @"Can't parse the target version"}]);
             return;
         }
 
@@ -1220,7 +1220,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
             }
         }
         if (completion) completion(nil, [NSError errorWithDomain:kAiAssetToolDomain code:404
-                                                        userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"版本清单中未找到版本 %@", target]}]);
+                                                        userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"Version %@ is not in the version list", target]}]);
     }];
 }
 
@@ -1400,7 +1400,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
                  onFinished:(nullable void (^)(BOOL success, NSString * _Nullable message))onFinished {
     if (!url || folder.length == 0 || filename.length == 0) {
         dispatch_async(dispatch_get_main_queue(), ^{
-            if (completion) completion(nil, [NSError errorWithDomain:kAiAssetToolDomain code:400 userInfo:@{NSLocalizedDescriptionKey: @"下载参数不完整"}]);
+            if (completion) completion(nil, [NSError errorWithDomain:kAiAssetToolDomain code:400 userInfo:@{NSLocalizedDescriptionKey: @"Incomplete download parameters"}]);
         });
         return;
     }
@@ -1443,7 +1443,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
     if (!waitForCompletion) {
         dispatch_async(dispatch_get_main_queue(), ^{
             if (completion) {
-                completion([NSString stringWithFormat:@"已加入后台下载：%@（任务ID %@，目标目录 %@，文件 %@），进度可用 check_downloads 查询", dispName, task.taskId, [folder lastPathComponent], filename], nil);
+                completion([NSString stringWithFormat:@"Added to background downloads: %@ (task ID %@, folder %@, file %@). Check progress with check_downloads", dispName, task.taskId, [folder lastPathComponent], filename], nil);
             }
         });
     }
@@ -1476,17 +1476,17 @@ static BOOL aiIsLatestAlias(NSString *s) {
             dispatch_async(dispatch_get_main_queue(), ^{
                 if (!success) {
                     [[DownloadTaskManager sharedManager] setTaskWithId:task.taskId
-                                                      completedWithError:error ?: [NSError errorWithDomain:kAiAssetToolDomain code:1 userInfo:@{NSLocalizedDescriptionKey: @"下载失败"}]];
-                    if (onFinished) onFinished(NO, error.localizedDescription ?: @"下载失败");
+                                                      completedWithError:error ?: [NSError errorWithDomain:kAiAssetToolDomain code:1 userInfo:@{NSLocalizedDescriptionKey: @"Download failed"}]];
+                    if (onFinished) onFinished(NO, error.localizedDescription ?: @"Download failed");
                     if (waitForCompletion && completion) {
-                        completion(nil, error ?: [NSError errorWithDomain:kAiAssetToolDomain code:1 userInfo:@{NSLocalizedDescriptionKey: @"下载失败"}]);
+                        completion(nil, error ?: [NSError errorWithDomain:kAiAssetToolDomain code:1 userInfo:@{NSLocalizedDescriptionKey: @"Download failed"}]);
                     }
                     return;
                 }
                 [[DownloadTaskManager sharedManager] setTaskWithId:task.taskId completedWithError:nil];
                 if (onFinished) onFinished(YES, nil);
                 if (waitForCompletion && completion) {
-                    NSString *result = [NSString stringWithFormat:@"已安装 %@ 到 %@（%@）", dispName, [folder lastPathComponent], filename];
+                    NSString *result = [NSString stringWithFormat:@"Installed %@ to %@ (%@)", dispName, [folder lastPathComponent], filename];
                     completion(result, nil);
                 }
             });
@@ -1496,7 +1496,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
 + (void)installVanillaVersionId:(NSString *)versionId
                      completion:(void (^)(BOOL success, NSString * _Nullable message))completion {
     if (versionId.length == 0) {
-        if (completion) dispatch_async(dispatch_get_main_queue(), ^{ completion(NO, @"缺少版本号"); });
+        if (completion) dispatch_async(dispatch_get_main_queue(), ^{ completion(NO, @"Missing version"); });
         return;
     }
 
@@ -1504,7 +1504,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
     [AiAssetNetworkUtil fetchVersionEntry:versionId completion:^(NSDictionary * _Nullable entry, NSError * _Nullable error) {
         if (!entry) {
             dispatch_async(dispatch_get_main_queue(), ^{
-                if (completion) completion(NO, error.localizedDescription ?: @"未在版本清单中找到该版本");
+                if (completion) completion(NO, error.localizedDescription ?: @"This version is not in the version list");
             });
             return;
         }
@@ -1515,7 +1515,7 @@ static BOOL aiIsLatestAlias(NSString *s) {
         [AiAssetNetworkUtil ensureVersionJSONExists:resolvedId completion:^(BOOL jsonOK) {
             if (!jsonOK) {
                 dispatch_async(dispatch_get_main_queue(), ^{
-                    if (completion) completion(NO, @"下载版本 JSON 失败");
+                    if (completion) completion(NO, @"Failed to download the version JSON");
                 });
                 return;
             }
@@ -1562,8 +1562,8 @@ static BOOL aiIsLatestAlias(NSString *s) {
                             [[NSNotificationCenter defaultCenter] postNotificationName:@"ReloadProfileList" object:nil];
                             if (completion) completion(YES, nil);
                         } else {
-                            NSString *msg = errored ? @"下载出错（详见下载中心任务详情）"
-                                                    : @"安装超时（30 分钟）";
+                            NSString *msg = errored ? @"Download error (see the task in the download center)"
+                                                    : @"Install timed out (30 minutes)";
                             if (completion) completion(NO, msg);
                         }
                     });

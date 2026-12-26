@@ -4,6 +4,7 @@
 //
 
 #import "MinecraftNewsItem.h"
+#import "utils.h"
 
 @implementation MinecraftNewsItem
 
@@ -29,6 +30,10 @@ static NSString *MCNews_HTMLEntityDecode(NSString *input) {
 
 + (instancetype)itemFromDictionary:(NSDictionary *)dict {
     if (![dict isKindOfClass:[NSDictionary class]]) return nil;
+    // JSON null arrives as NSNull, which would crash later when used as a string.
+    dict = [dict dictionaryWithValuesForKeys:[dict keysOfEntriesPassingTest:^BOOL(id key, id value, BOOL *stop) {
+        return value != NSNull.null;
+    }].allObjects];
     MinecraftNewsItem *item = [[MinecraftNewsItem alloc] init];
     item.title = dict[@"title"] ?: @"";
     item.articleURL = dict[@"url"] ?: @"";
@@ -54,7 +59,7 @@ static NSString *MCNews_HTMLEntityDecode(NSString *input) {
     if (self.publishDate <= 0) return @"";
     NSDate *date = [NSDate dateWithTimeIntervalSince1970:self.publishDate];
     NSDateFormatter *fmt = [[NSDateFormatter alloc] init];
-    fmt.locale = [NSLocale localeWithLocaleIdentifier:@"zh_CN"];
+    fmt.locale = [NSLocale localeWithLocaleIdentifier:AmeLauncherEffectiveLanguageCode()];
     fmt.dateStyle = NSDateFormatterMediumStyle;
     fmt.timeStyle = NSDateFormatterNoStyle;
     return [fmt stringFromDate:date];

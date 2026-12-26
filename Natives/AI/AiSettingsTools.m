@@ -35,25 +35,25 @@
 
 - (NSString *)summary {
     if ([self.internalName isEqualToString:@"list_settings"]) {
-        return @"列出启动器支持的设置键与取值说明。"
-               "\n无参数。"
-               "\n返回键表：video.renderer（渲染器，实例级：auto/GL4ES/ANGLE/MobileGlues/Zink/MoltenVK/LTW）、"
-               "video.graphics_api（图形 API，实例级，MC 26.2+ 生效：default/prefer_vulkan/prefer_opengl）、"
-               "java.allocated_memory（游戏内存 MB，全局）、java.auto_ram（自动分配内存，全局，true/false）、"
-               "java.java_args（JVM 参数，全局+实例级覆盖）、general.download_source（下载源，全局：official/bmclapi）、"
-               "general.game_directory（当前游戏目录名，全局）、control.default_ctrl（默认控制布局，全局）。";
+        return @"List the setting keys the launcher supports and what values they take. "
+               "\nNo parameters. "
+               "\nReturns a table of keys: video.renderer (renderer, per instance: auto/GL4ES/ANGLE/MobileGlues/Zink/MoltenVK/LTW), "
+               "video.graphics_api (graphics API, per instance, for MC 26.2+: default/prefer_vulkan/prefer_opengl), "
+               "java.allocated_memory (game memory in MB, global), java.auto_ram (allocate memory automatically, global, true/false), "
+               "java.java_args (JVM arguments, global, can be overridden per instance), general.download_source (download source, global: official/bmclapi), "
+               "general.game_directory (current game directory name, global), control.default_ctrl (default control layout, global).";
     }
     if ([self.internalName isEqualToString:@"get_setting"]) {
-        return @"读取指定设置键的当前值。"
-               "\n参数：key（string，必填，见 list_settings）、instance（string，可选，实例/profile 名，缺省当前选中实例）。"
-               "\n返回：全局值 + 实例生效值（实例值优先于全局，实例未设置时回退全局）。";
+        return @"Read the current value of a setting. "
+               "\nParameters: key (string, required, see list_settings), instance (string, optional, instance/profile name, defaults to the selected instance). "
+               "\nReturns the global value and the value in effect for the instance (the instance's own value wins; otherwise the global one is used).";
     }
     // set_setting
-    return @"修改启动器设置。"
-           "\n参数：key（string，必填）、value（string/number/boolean，必填）、instance（string，可选，缺省修改当前选中实例或全局）。"
-           "\n说明：video.renderer / video.graphics_api 为实例级设置（写入指定实例的 profile）；"
-           "其余键为全局设置。渲染器可传友好名（MoltenVK/Zink/MobileGlues/GL4ES/ANGLE/auto），内部自动映射为存储键。"
-           "\n写成功后返回新值并广播刷新通知。除 YOLO 模式外执行前会请求用户确认。";
+    return @"Change a launcher setting. "
+           "\nParameters: key (string, required), value (string/number/boolean, required), instance (string, optional, defaults to the selected instance or global). "
+           "\nNotes: video.renderer and video.graphics_api are set per instance (written to that instance's profile); "
+           "all other keys are global. Renderers can be given by name (MoltenVK/Zink/MobileGlues/GL4ES/ANGLE/auto) and are mapped to the stored key. "
+           "\nReturns the new value and refreshes the settings. Asks the user first, except in YOLO mode.";
 }
 
 #pragma mark - 键元数据
@@ -127,7 +127,7 @@
 }
 
 + (NSString *)stringFromValue:(id)value {
-    if (!value || [value isKindOfClass:[NSNull class]]) return @"（未设置）";
+    if (!value || [value isKindOfClass:[NSNull class]]) return @"(Not set)";
     if ([value isKindOfClass:[NSString class]]) return value;
     return [value description];
 }
@@ -152,7 +152,7 @@
     }
 
     NSError *err = [NSError errorWithDomain:@"AiTool" code:404
-                                   userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"未知工具 %@", self.internalName]}];
+                                   userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"Unknown tool %@", self.internalName]}];
     completion(nil, err);
 }
 
@@ -161,51 +161,51 @@
 - (void)performListSettings:(void (^)(NSString *, NSError *))completion {
     NSDictionary *table = @{
         @"video.renderer": @{
-            @"scope": @"实例级",
+            @"scope": @"Per instance",
             @"values": @"auto / GL4ES / ANGLE(MetalANGLE) / MobileGlues / Zink / MoltenVK / LTW",
-            @"note": @"渲染器。MC 26.2 遇 OpenGL 语法错误时切换为 MoltenVK；Iris 光影建议 Zink",
+            @"note": @"Renderer. Switch to MoltenVK for OpenGL syntax errors in MC 26.2; Zink is recommended for Iris shaders",
         },
         @"video.graphics_api": @{
-            @"scope": @"实例级",
+            @"scope": @"Per instance",
             @"values": @"default / prefer_vulkan / prefer_opengl",
-            @"note": @"MC 26.2+（含 1.21.8+）游戏内图形 API 选择",
+            @"note": @"In-game graphics API for MC 26.2+ (also 1.21.8+)",
         },
         @"java.allocated_memory": @{
-            @"scope": @"全局",
-            @"values": @"整数（MB），如 2048",
-            @"note": @"游戏分配内存；java.auto_ram 开启时由启动器自动决定",
+            @"scope": @"Global",
+            @"values": @"Whole number (MB), e.g. 2048",
+            @"note": @"Memory allocated to the game; chosen by the launcher when java.auto_ram is on",
         },
         @"java.auto_ram": @{
-            @"scope": @"全局",
+            @"scope": @"Global",
             @"values": @"true / false",
-            @"note": @"自动分配内存",
+            @"note": @"Allocate memory automatically",
         },
         @"java.java_args": @{
-            @"scope": @"全局（实例可覆盖）",
-            @"values": @"JVM 参数字符串，如 -XX:+UseG1GC",
-            @"note": @"实例 profile 的 javaArgs 字段可覆盖全局值",
+            @"scope": @"Global (instances can override)",
+            @"values": @"JVM arguments, e.g. -XX:+UseG1GC",
+            @"note": @"Can be overridden by javaArgs in the instance's profile",
         },
         @"general.download_source": @{
-            @"scope": @"全局",
+            @"scope": @"Global",
             @"values": @"official / bmclapi",
-            @"note": @"Minecraft 本体下载源（资源类走 Modrinth 自动兜底链）",
+            @"note": @"Download source for Minecraft itself (other content uses Modrinth with automatic fallback)",
         },
         @"general.game_directory": @{
-            @"scope": @"全局",
-            @"values": @"实例目录名",
-            @"note": @"当前游戏目录；新建实例请用 create_instance 工具，不建议直接改此键",
+            @"scope": @"Global",
+            @"values": @"Instance directory name",
+            @"note": @"Current game directory. Use the create_instance tool to add one; changing this key directly isn't recommended",
         },
         @"control.default_ctrl": @{
-            @"scope": @"全局",
-            @"values": @"控制布局文件名（不含扩展名）",
-            @"note": @"默认触屏控制布局",
+            @"scope": @"Global",
+            @"values": @"Control layout file name (without extension)",
+            @"note": @"Default touch control layout",
         },
     };
 
     NSError *jsonError = nil;
     NSData *data = [NSJSONSerialization dataWithJSONObject:table options:NSJSONWritingPrettyPrinted error:&jsonError];
     if (!data || jsonError) {
-        completion(@"序列化设置表失败", nil);
+        completion(@"Failed to serialize the settings", nil);
         return;
     }
     completion([[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding], nil);
@@ -218,7 +218,7 @@
     NSString *key = [params[@"key"] isKindOfClass:[NSString class]] ? params[@"key"] : @"";
     if (key.length == 0) {
         completion(nil, [NSError errorWithDomain:@"AiTool" code:400
-                                     userInfo:@{NSLocalizedDescriptionKey: @"参数 key 必填"}]);
+                                     userInfo:@{NSLocalizedDescriptionKey: @"Parameter key is required"}]);
         return;
     }
 
@@ -245,7 +245,7 @@
     }
 
     completion([NSString stringWithFormat:
-                @"key: %@\n全局值: %@\n实例生效值（%@）: %@\n当前游戏目录: %@",
+                @"key: %@\nGlobal value: %@\nInstance value (%@): %@\nCurrent game directory: %@",
                 key, globalDesc, profileName, effectiveDesc,
                 [AiSettingsTools stringFromValue:getPrefObject(@"general.game_directory")]], nil);
 }
@@ -258,7 +258,7 @@
     id value = params[@"value"];
     if (key.length == 0 || value == nil || [value isKindOfClass:[NSNull class]]) {
         completion(nil, [NSError errorWithDomain:@"AiTool" code:400
-                                     userInfo:@{NSLocalizedDescriptionKey: @"参数 key 与 value 必填"}]);
+                                     userInfo:@{NSLocalizedDescriptionKey: @"Parameters key and value are required"}]);
         return;
     }
 
@@ -271,7 +271,7 @@
             if (!storageValue) {
                 completion(nil, [NSError errorWithDomain:@"AiTool" code:400
                                              userInfo:@{NSLocalizedDescriptionKey:
-                                                 @"无效的渲染器取值；可选 auto/GL4ES/ANGLE/MobileGlues/Zink/MoltenVK/LTW"}]);
+                                                 @"Invalid renderer. Choose auto/GL4ES/ANGLE/MobileGlues/Zink/MoltenVK/LTW"}]);
                 return;
             }
         } else if ([key isEqualToString:@"video.graphics_api"]) {
@@ -279,7 +279,7 @@
             if (!storageValue) {
                 completion(nil, [NSError errorWithDomain:@"AiTool" code:400
                                              userInfo:@{NSLocalizedDescriptionKey:
-                                                 @"无效的图形 API 取值；可选 default/prefer_vulkan/prefer_opengl"}]);
+                                                 @"Invalid graphics API. Choose default/prefer_vulkan/prefer_opengl"}]);
                 return;
             }
         } else {
@@ -291,7 +291,7 @@
         if (!prof) {
             completion(nil, [NSError errorWithDomain:@"AiTool" code:404
                                          userInfo:@{NSLocalizedDescriptionKey:
-                                             [NSString stringWithFormat:@"实例 %@ 不存在", profileName]}]);
+                                             [NSString stringWithFormat:@"Instance %@ doesn't exist", profileName]}]);
             return;
         }
 
@@ -306,7 +306,7 @@
         if ([key isEqualToString:@"video.renderer"]) {
             display = [AiSettingsTools rendererFriendlyName:storageValue];
         }
-        completion([NSString stringWithFormat:@"已将实例「%@」的 %@ 设置为 %@。",
+        completion([NSString stringWithFormat:@"For instance \"%@\", set %@ to %@.",
                     profileName, key, display], nil);
         return;
     }
@@ -321,7 +321,7 @@
     } else if ([key isEqualToString:@"general.game_directory"]) {
         completion(nil, [NSError errorWithDomain:@"AiTool" code:400
                                      userInfo:@{NSLocalizedDescriptionKey:
-                                         @"不建议直接修改游戏目录键（涉及符号链接重建）；新建实例请用 create_instance 工具"}]);
+                                         @"Changing the game directory key directly isn't recommended (its symlink has to be recreated). Use the create_instance tool to add an instance"}]);
         return;
     } else if ([key isEqualToString:@"general.download_source"] ||
                [key isEqualToString:@"java.java_args"] ||
@@ -330,12 +330,12 @@
     } else {
         completion(nil, [NSError errorWithDomain:@"AiTool" code:400
                                      userInfo:@{NSLocalizedDescriptionKey:
-                                         [NSString stringWithFormat:@"不支持的设置键：%@（用 list_settings 查看可用键）", key]}]);
+                                         [NSString stringWithFormat:@"Unsupported setting key: %@ (see list_settings)", key]}]);
         return;
     }
 
     [[NSNotificationCenter defaultCenter] postNotificationName:@"ReloadProfileList" object:nil];
-    completion([NSString stringWithFormat:@"已将全局 %@ 设置为 %@。", key, [AiSettingsTools stringFromValue:value]], nil);
+    completion([NSString stringWithFormat:@"Set global %@ to %@.", key, [AiSettingsTools stringFromValue:value]], nil);
 }
 
 @end

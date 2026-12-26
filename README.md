@@ -1,12 +1,12 @@
 <div align="center">
-  <img src="Natives/Assets.xcassets/AppIcon-Light.appiconset/1024x1024.png" alt="Cherry Launcher icon" width="120">
+  <img src="Natives/Assets.xcassets/AppIcon-Light.appiconset/1024x1024.png" alt="Cherry icon" width="120">
 </div>
 
-<h1 align="center">Cherry Launcher</h1>
+<h1 align="center">Cherry</h1>
 
 Minecraft: Java Edition for iPhone and iPad. It is a fork of [Air](https://github.com/herbrine8403/Amethyst-iOS-MyRemastered), which is a fork of [Amethyst](https://github.com/AngelAuraMC/Amethyst-iOS). It keeps Air's features and brings back Amethyst's interface.
 
-Cherry Launcher is unofficial. Please report its problems [here](https://github.com/sytsu/Cherry-Launcher/issues), not to Air or Amethyst.
+Cherry is unofficial. Please report its problems [here](https://github.com/sytsu/Cherry-Launcher/issues), not to Air or Amethyst.
 
 ## What is different
 
@@ -24,7 +24,7 @@ Cherry Launcher is unofficial. Please report its problems [here](https://github.
 - Minecraft 26.x support (experimental) and TouchController support
 - Download mirrors, custom wallpapers and mouse pointers
 
-The app keeps Air's bundle ID (`com.air-devs.air`), so installing it over Air replaces it and keeps its data.
+The app's bundle ID is `com.sytsu.cherry`. Versions up to 6.1.0 used Air's ID (`com.air-devs.air`), so iOS treats Cherry as a new app: it installs next to the old one and starts empty. Copy your worlds and mods across in the Files app before you delete the old app.
 
 ## Quick Start
 

@@ -38,24 +38,24 @@ static const NSInteger kAiTodoMaxItems = 200;
 
 - (NSString *)summary {
     if ([self.internalName isEqualToString:@"todo_create"]) {
-        return @"创建一条待办事项（多步任务的执行清单）。"
-               "\n参数：title（string，必填）、description（string，可选）。"
-               "\n返回新条目 id。";
+        return @"Create a to-do item (a checklist for tasks with several steps). "
+               "\nParameters: title (string, required), description (string, optional). "
+               "\nReturns the new item's id.";
     }
     if ([self.internalName isEqualToString:@"todo_list"]) {
-        return @"列出全部待办事项（含已完成）。"
-               "\n无参数。"
-               "\n返回 JSON 数组：{id, title, description, done, createdAt}。";
+        return @"List all to-do items, including completed ones. "
+               "\nNo parameters. "
+               "\nReturns a JSON array: {id, title, description, done, createdAt}.";
     }
     if ([self.internalName isEqualToString:@"todo_update"]) {
-        return @"更新待办事项：勾选完成/取消完成，或修改标题与描述。"
-               "\n参数：id（number，必填）、done（boolean，可选，true=完成 false=未完成）、title（string，可选）、description（string，可选）。"
-               "\n返回更新后的条目。";
+        return @"Update a to-do item: mark it as done or not done, or change its title and description. "
+               "\nParameters: id (number, required), done (boolean, optional, true=done false=not done), title (string, optional), description (string, optional). "
+               "\nReturns the updated item.";
     }
     // todo_delete
-    return @"删除一条待办事项。"
-           "\n参数：id（number，必填）。"
-           "\n返回「已删除」。";
+    return @"Delete a to-do item. "
+           "\nParameters: id (number, required)."
+           "\nReturns \"Deleted\".";
 }
 
 #pragma mark - 存储
@@ -94,8 +94,8 @@ static const NSInteger kAiTodoMaxItems = 200;
 }
 
 + (NSString *)itemDescription:(NSDictionary *)item {
-    if (![item isKindOfClass:[NSDictionary class]]) return @"（无效条目）";
-    NSString *done = [item[@"done"] boolValue] ? @"[已完成]" : @"[未完成]";
+    if (![item isKindOfClass:[NSDictionary class]]) return @"(Invalid item)";
+    NSString *done = [item[@"done"] boolValue] ? @"[Done]" : @"[Not done]";
     NSString *desc = [item[@"description"] isKindOfClass:[NSString class]] ? item[@"description"] : @"";
     if (desc.length > 0) {
         return [NSString stringWithFormat:@"#%@ %@ %@ — %@", [item[@"id"] description], done, item[@"title"] ?: @"", desc];
@@ -123,7 +123,7 @@ static const NSInteger kAiTodoMaxItems = 200;
             result = [self performDelete:params error:&error];
         } else {
             error = [NSError errorWithDomain:@"AiTool" code:404
-                                    userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"未知工具 %@", self.internalName]}];
+                                    userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"Unknown tool %@", self.internalName]}];
         }
 
         dispatch_async(dispatch_get_main_queue(), ^{
@@ -136,7 +136,7 @@ static const NSInteger kAiTodoMaxItems = 200;
     NSString *title = [params[@"title"] isKindOfClass:[NSString class]] ? params[@"title"] : @"";
     if (title.length == 0) {
         if (error) *error = [NSError errorWithDomain:@"AiTool" code:400
-                                            userInfo:@{NSLocalizedDescriptionKey: @"参数 title 必填"}];
+                                            userInfo:@{NSLocalizedDescriptionKey: @"Parameter title is required"}];
         return nil;
     }
     NSString *desc = [params[@"description"] isKindOfClass:[NSString class]] ? params[@"description"] : @"";
@@ -144,7 +144,7 @@ static const NSInteger kAiTodoMaxItems = 200;
     NSMutableArray *todos = [AiTodoTool loadTodos];
     if (todos.count >= kAiTodoMaxItems) {
         if (error) *error = [NSError errorWithDomain:@"AiTool" code:409
-                                            userInfo:@{NSLocalizedDescriptionKey: @"待办清单已满（200 条），请先清理"}];
+                                            userInfo:@{NSLocalizedDescriptionKey: @"The to-do list is full (200 items). Clear some first"}];
         return nil;
     }
     NSInteger newId = [AiTodoTool nextIdInTodos:todos];
@@ -158,15 +158,15 @@ static const NSInteger kAiTodoMaxItems = 200;
     [todos addObject:item];
     if (![AiTodoTool saveTodos:todos]) {
         if (error) *error = [NSError errorWithDomain:@"AiTool" code:500
-                                            userInfo:@{NSLocalizedDescriptionKey: @"todos.json 写入失败"}];
+                                            userInfo:@{NSLocalizedDescriptionKey: @"Failed to write todos.json"}];
         return nil;
     }
-    return [NSString stringWithFormat:@"已创建待办 #%ld：%@", (long)newId, title];
+    return [NSString stringWithFormat:@"Created to-do #%ld: %@", (long)newId, title];
 }
 
 - (NSString *)performList {
     NSMutableArray *todos = [AiTodoTool loadTodos];
-    if (todos.count == 0) return @"待办清单为空。";
+    if (todos.count == 0) return @"The to-do list is empty.";
 
     NSMutableString *out = [NSMutableString string];
     NSInteger doneCount = 0;
@@ -174,7 +174,7 @@ static const NSInteger kAiTodoMaxItems = 200;
         if ([item[@"done"] boolValue]) doneCount++;
         [out appendFormat:@"%@\n", [AiTodoTool itemDescription:item]];
     }
-    [out appendFormat:@"共 %lu 条，其中已完成 %ld 条。",
+    [out appendFormat:@"%lu items, %ld of them done.",
         (unsigned long)todos.count, (long)doneCount];
     return out;
 }
@@ -192,7 +192,7 @@ static const NSInteger kAiTodoMaxItems = 200;
     }
     if (!target) {
         if (error) *error = [NSError errorWithDomain:@"AiTool" code:404
-                                            userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"待办 #%ld 不存在", (long)itemId]}];
+                                            userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"To-do #%ld doesn't exist", (long)itemId]}];
         return nil;
     }
 
@@ -217,10 +217,10 @@ static const NSInteger kAiTodoMaxItems = 200;
     if (idx != NSNotFound) todos[idx] = updated;
     if (![AiTodoTool saveTodos:todos]) {
         if (error) *error = [NSError errorWithDomain:@"AiTool" code:500
-                                            userInfo:@{NSLocalizedDescriptionKey: @"todos.json 写入失败"}];
+                                            userInfo:@{NSLocalizedDescriptionKey: @"Failed to write todos.json"}];
         return nil;
     }
-    return [NSString stringWithFormat:@"已更新：%@", [AiTodoTool itemDescription:updated]];
+    return [NSString stringWithFormat:@"Updated: %@", [AiTodoTool itemDescription:updated]];
 }
 
 - (NSString *)performDelete:(NSDictionary *)params error:(NSError **)error {
@@ -235,16 +235,16 @@ static const NSInteger kAiTodoMaxItems = 200;
     }
     if (!target) {
         if (error) *error = [NSError errorWithDomain:@"AiTool" code:404
-                                            userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"待办 #%ld 不存在", (long)itemId]}];
+                                            userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"To-do #%ld doesn't exist", (long)itemId]}];
         return nil;
     }
     [todos removeObject:target];
     if (![AiTodoTool saveTodos:todos]) {
         if (error) *error = [NSError errorWithDomain:@"AiTool" code:500
-                                            userInfo:@{NSLocalizedDescriptionKey: @"todos.json 写入失败"}];
+                                            userInfo:@{NSLocalizedDescriptionKey: @"Failed to write todos.json"}];
         return nil;
     }
-    return [NSString stringWithFormat:@"已删除待办 #%ld", (long)itemId];
+    return [NSString stringWithFormat:@"Deleted to-do #%ld", (long)itemId];
 }
 
 @end

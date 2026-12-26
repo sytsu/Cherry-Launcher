@@ -17,14 +17,14 @@
 }
 
 - (NSString *)summary {
-    return @"当需要用户做出决策（如选择版本、加载器、目标实例、挑选资源等）时使用。"
-           "\n参数（二选一）："
-           "\n  - questions（string 或 array）：JSON 数组或 NSArray，每项 @{question, options:[...], allowCustom:bool}。"
-           "\n  - 单问：question（string）+ options（array）+ allowCustom（bool，可选）。"
-           "\n流程：按顺序在主线程弹出选择向导，逐题收集用户选择；支持「自定义…」输入与「取消」。"
-           "\n全部完成后返回 JSON {\"answers\":[{\"question\":..,\"answer\":..}]}；"
-           "\n用户在任意一步取消则返回 {\"cancelled\":true}。"
-           "\n用法：先调用本工具拿到答案，再据此执行后续操作；不要臆测用户的选择。";
+    return @"Use this when the user needs to make a decision, such as choosing a version, loader, target instance or resource. "
+           "\nParameters (use one form): "
+           "\n  - questions (string or array): a JSON array or NSArray, each item @{question, options:[...], allowCustom:bool}. "
+           "\n  - Single question: question (string) + options (array) + allowCustom (bool, optional). "
+           "\nFlow: shows the questions in order on the main thread and collects the user's choices. Supports a \"Custom…\" answer and \"Cancel\". "
+           "\nWhen finished, returns JSON {\"answers\":[{\"question\":..,\"answer\":..}]}; "
+           "\nif the user cancels at any step, returns {\"cancelled\":true}. "
+           "\nUsage: call this tool to get the answers first, then act on them. Don't guess what the user would choose.";
 }
 
 #pragma mark - 视图控制器定位
@@ -112,7 +112,7 @@
     NSArray *steps = [self parseSteps:params];
     if (steps.count == 0) {
         NSError *err = [NSError errorWithDomain:@"AiTool" code:400
-                                       userInfo:@{NSLocalizedDescriptionKey: @"未提供有效问题（questions/question 参数缺失）"}];
+                                       userInfo:@{NSLocalizedDescriptionKey: @"No valid question given (questions/question parameter is missing)"}];
         completion(nil, err);
         return;
     }
@@ -165,26 +165,26 @@
 
     // 自定义输入
     if (allowCustom) {
-        [alert addAction:[UIAlertAction actionWithTitle:@"自定义…"
+        [alert addAction:[UIAlertAction actionWithTitle:@"Custom…"
                                                   style:UIAlertActionStyleDefault
                                                 handler:^(UIAlertAction *action) {
             UIViewController *presenting2 = [self topmostPresentableViewController];
             UIAlertController *textAlert = [UIAlertController
                 alertControllerWithTitle:[NSString stringWithFormat:@"%lu. %@", (unsigned long)(index + 1), question]
-                                 message:@"请输入自定义回答"
+                                 message:@"Enter your answer"
                           preferredStyle:UIAlertControllerStyleAlert];
             [textAlert addTextFieldWithConfigurationHandler:^(UITextField *textField) {
-                textField.placeholder = @"在此输入…";
+                textField.placeholder = @"Type here…";
                 textField.autocapitalizationType = UITextAutocapitalizationTypeNone;
             }];
-            [textAlert addAction:[UIAlertAction actionWithTitle:@"确定"
+            [textAlert addAction:[UIAlertAction actionWithTitle:@"OK"
                                                           style:UIAlertActionStyleDefault
                                                         handler:^(UIAlertAction *submit) {
                 NSString *text = [textAlert.textFields.firstObject.text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
                 [answers addObject:@{@"question": question, @"answer": (text.length ? text : @"")}];
                 [self presentStepAtIndex:(index + 1) steps:steps answers:answers completion:completion];
             }]];
-            [textAlert addAction:[UIAlertAction actionWithTitle:@"取消"
+            [textAlert addAction:[UIAlertAction actionWithTitle:@"Cancel"
                                                           style:UIAlertActionStyleCancel
                                                         handler:^(UIAlertAction *cancel) {
                 [self finishWithCancel:completion];
@@ -195,7 +195,7 @@
     }
 
     // 取消
-    [alert addAction:[UIAlertAction actionWithTitle:@"取消"
+    [alert addAction:[UIAlertAction actionWithTitle:@"Cancel"
                                               style:UIAlertActionStyleCancel
                                             handler:^(UIAlertAction *action) {
         [self finishWithCancel:completion];

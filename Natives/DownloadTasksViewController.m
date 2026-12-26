@@ -744,7 +744,7 @@ static const CGFloat kSectionInset = 16.0;
     [self.historyButton setImage:[UIImage systemImageNamed:@"clock.arrow.circlepath"] forState:UIControlStateNormal];
     self.historyButton.tintColor = [UIColor labelColor];
     // ★ [I18N-ORDER] 统一入口 localize()(不再绕过语言解析)
-    self.historyButton.accessibilityLabel = localize(@"download.history.entry", @"历史");
+    self.historyButton.accessibilityLabel = localize(@"download.history.entry", @"History");
     [self.historyButton addTarget:self action:@selector(historyTapped:) forControlEvents:UIControlEventTouchUpInside];
     [self.headerView addSubview:self.historyButton];
 

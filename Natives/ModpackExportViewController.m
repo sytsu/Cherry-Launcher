@@ -293,7 +293,7 @@
 
     // 预填
     self.versionField.text = @"1.0";
-    self.authorField.text = @"Amethyst User";
+    self.authorField.text = @"Cherry User";
     if (self.selectedProfileName) {
         self.nameField.text = self.selectedProfileName;
     }
@@ -466,7 +466,7 @@
 
     NSString *name = self.nameField.text ?: @"";
     NSString *version = self.versionField.text ?: @"1.0";
-    NSString *author = self.authorField.text ?: @"Amethyst User";
+    NSString *author = self.authorField.text ?: @"Cherry User";
     if (name.length == 0) name = self.selectedProfileName;
     if (version.length == 0) version = @"1.0";
 
@@ -506,7 +506,7 @@
                                                                                   error:&error];
 
         dispatch_async(dispatch_get_main_queue(), ^{
-            BOOL wasCancelled = [[error.userInfo objectForKey:NSLocalizedDescriptionKey] containsString:@"取消"];
+            BOOL wasCancelled = [error.localizedDescription isEqualToString:localize(@"i18n_str_469", nil)];
             [self hideProgressCard];
             if (success) {
                 [self showExportSuccessWithPath:destPath];

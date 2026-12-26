@@ -139,7 +139,7 @@
                        progress:(void (^_Nullable)(double progress, NSString *stageMessage))progress
                           error:(NSError **)error {
     if (error) *error = nil;
-    NSString *resolvedAuthor = author.length > 0 ? author : @"Amethyst User";
+    NSString *resolvedAuthor = author.length > 0 ? author : @"Cherry User";
 
     void (^reportProgress)(double, NSString *) = ^(double p, NSString *msg) {
         NSLog(@"[ModpackExport] Progress: %.2f - %@", p, msg);
@@ -432,7 +432,7 @@
         @"manifestVersion": @(1),
         @"name": name.length > 0 ? name : @"Exported Modpack",
         @"version": version.length > 0 ? version : @"1.0",
-        @"author": author.length > 0 ? author : @"Amethyst User",
+        @"author": author.length > 0 ? author : @"Cherry User",
         @"files": @[],
         @"overrides": @"overrides"
     };
@@ -559,16 +559,16 @@
     // 构造 instance.cfg（key=value 格式）
     NSString *instanceName = name.length > 0 ? name : (profileName ?: @"Exported Modpack");
     NSMutableString *cfgContent = [NSMutableString string];
-    [cfgContent appendFormat:@"InstanceType=OneSix\n"];
+    [cfgContent appendString:@"InstanceType=OneSix\n"];
     [cfgContent appendFormat:@"name=%@\n", instanceName];
-    [cfgContent appendFormat:@"%s=%@\n", "notes", [NSString stringWithFormat:@"Exported by Amethyst v%@", version.length > 0 ? version : @"1.0"]];
-    [cfgContent appendFormat:@"%s=%@\n", "iconKey", "default"];
-    [cfgContent appendFormat:@"%s=%@\n", "OverrideCommands", "false"];
-    [cfgContent appendFormat:@"%s=%@\n", "OverrideConsole", "false"];
-    [cfgContent appendFormat:@"%s=%@\n", "OverrideJava", "false"];
-    [cfgContent appendFormat:@"%s=%@\n", "OverrideJavaArgs", "false"];
-    [cfgContent appendFormat:@"%s=%@\n", "OverrideMCLauncher", "false"];
-    [cfgContent appendFormat:@"%s=%@\n", "OverrideWindow", "false"];
+    [cfgContent appendFormat:@"notes=%@\n", [NSString stringWithFormat:@"Exported by Cherry v%@", version.length > 0 ? version : @"1.0"]];
+    [cfgContent appendString:@"iconKey=default\n"];
+    [cfgContent appendString:@"OverrideCommands=false\n"];
+    [cfgContent appendString:@"OverrideConsole=false\n"];
+    [cfgContent appendString:@"OverrideJava=false\n"];
+    [cfgContent appendString:@"OverrideJavaArgs=false\n"];
+    [cfgContent appendString:@"OverrideMCLauncher=false\n"];
+    [cfgContent appendString:@"OverrideWindow=false\n"];
     NSData *cfgData = [cfgContent dataUsingEncoding:NSUTF8StringEncoding];
 
     if ([self checkCancelledWithError:error]) return NO;
@@ -646,7 +646,7 @@
 
     // 写入 .minecraft/AMETHYST_INFO.txt 元信息（可选，帮助其他启动器识别来源）
     NSString *infoContent = [NSString stringWithFormat:
-        @"Amethyst Exported Modpack\n"
+        @"Cherry Exported Modpack\n"
         @"Minecraft: %@\n"
         @"Loader: %@ %@\n"
         @"Export Time: %@\n",

@@ -276,8 +276,8 @@
             // 显示为「日本語（部分翻译）」——与语言选单同一事实源、同一标注。
             NSString *name = AmeLauncherDisplayNameAnnotatedForLanguageCode(AmeLauncherEffectiveLanguageCode());
             if (override.length == 0) {
-                return [NSString stringWithFormat:@"%@（%@）", name,
-                        localize(@"preference.lang.follow_system", @"跟随系统")];
+                return [NSString stringWithFormat:@"%@ (%@)", name,
+                        localize(@"preference.lang.follow_system", @"Use System Language")];
             }
             return name;
         }
@@ -285,9 +285,9 @@
         if ([section isEqualToString:@"ai"]) {
             if ([key isEqualToString:@"safety_mode"]) {
                 switch ([[AiSettings sharedSettings] safetyMode]) {
-                    case AiSafetyModeSafe:  return @"只读自动执行（Safe）";
-                    case AiSafetyModeAsk:   return @"写操作逐次确认（Ask）";
-                    case AiSafetyModeYOLO:  return @"自动批准（YOLO）";
+                    case AiSafetyModeSafe:  return @"Run read-only actions (Safe)";
+                    case AiSafetyModeAsk:   return @"Ask each time (Ask)";
+                    case AiSafetyModeYOLO:  return @"Auto-approve (YOLO)";
                 }
             }
             if ([key isEqualToString:@"markdown_enabled"]) {
@@ -319,9 +319,9 @@
                     mode = (AiSafetyMode)[value integerValue];
                 } else if ([value isKindOfClass:[NSString class]]) {
                     NSString *s = value;
-                    if ([s containsString:@"逐次确认"]) {
+                    if ([s containsString:@"Ask each time"]) {
                         mode = AiSafetyModeAsk;
-                    } else if ([s containsString:@"自动批准"]) {
+                    } else if ([s containsString:@"Auto-approve"]) {
                         mode = AiSafetyModeYOLO;
                     }
                 }
@@ -1409,7 +1409,7 @@
             // AI 助手 settings（Air AI Agent Phase 2）
             @{@"icon": @"sparkles"},
             @{@"key": @"provider_config",
-              @"title": @"提供商配置",
+              @"title": @"Provider Settings",
               @"icon": @"globe.asia.australia.fill",
               @"type": self.typeButton,
               @"action": ^void(){
@@ -1420,7 +1420,7 @@
               }
             },
             @{@"key": @"session_list",
-              @"title": @"会话列表",
+              @"title": @"Chats",
               @"icon": @"rectangle.stack.badge.person.crop",
               @"type": self.typeButton,
               @"action": ^void(){
@@ -1431,27 +1431,27 @@
               }
             },
             @{@"key": @"safety_mode",
-              @"title": @"默认安全模式",
+              @"title": @"Default Safety Mode",
               @"icon": @"hand.raised.fill",
               @"type": self.typePickField,
               @"pickKeys": @[
-                  @"只读自动执行（Safe）",
-                  @"写操作逐次确认（Ask）",
-                  @"自动批准（YOLO）"
+                  @"Run read-only actions (Safe)",
+                  @"Ask each time (Ask)",
+                  @"Auto-approve (YOLO)"
               ],
               @"pickList": @[
-                  @"只读自动执行（Safe）",
-                  @"写操作逐次确认（Ask）",
-                  @"自动批准（YOLO）"
+                  @"Run read-only actions (Safe)",
+                  @"Ask each time (Ask)",
+                  @"Auto-approve (YOLO)"
               ]
             },
             @{@"key": @"markdown_enabled",
-              @"title": @"Markdown 渲染",
+              @"title": @"Render Markdown",
               @"icon": @"textformat",
               @"type": self.typeSwitch
             },
             @{@"key": @"system_prompt",
-              @"title": @"系统提示词",
+              @"title": @"System Prompt",
               @"icon": @"text.book.closed.fill",
               @"type": self.typeButton,
               @"action": ^void(){
@@ -1536,7 +1536,7 @@
     if (name.length == 0) {
         name = info[@"CFBundleName"];
     }
-    return name.length ? name : @"Cherry Launcher";
+    return name.length ? name : @"Cherry";
 }
 
 - (void)setupHeroHeader {
@@ -1769,7 +1769,7 @@
         alertControllerWithTitle:title
                          message:message
                   preferredStyle:UIAlertControllerStyleAlert];
-    [alert addAction:[UIAlertAction actionWithTitle:localize(@"OK", @"好的")
+    [alert addAction:[UIAlertAction actionWithTitle:localize(@"OK", @"OK")
                                               style:UIAlertActionStyleDefault
                                             handler:nil]];
     [self presentViewController:alert animated:YES completion:nil];
@@ -1793,12 +1793,12 @@
         alertControllerWithTitle:title
                          message:message
                   preferredStyle:UIAlertControllerStyleAlert];
-    [alert addAction:[UIAlertAction actionWithTitle:localize(@"check_update.download", @"前往下载")
+    [alert addAction:[UIAlertAction actionWithTitle:localize(@"check_update.download", @"Download")
                                               style:UIAlertActionStyleDefault
                                             handler:^(UIAlertAction *action) {
         [UpdateChecker openReleasePage];
     }]];
-    [alert addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", @"取消")
+    [alert addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", @"Cancel")
                                               style:UIAlertActionStyleCancel
                                             handler:nil]];
     [self presentViewController:alert animated:YES completion:nil];
@@ -1808,15 +1808,15 @@
 
 - (void)showMemoryLimitHelp {
     UIAlertController *alert = [UIAlertController
-        alertControllerWithTitle:localize(@"mem_help.title", @"关于内存限制")
+        alertControllerWithTitle:localize(@"mem_help.title", @"About the Memory Limit")
                          message:localize(@"mem_help.message",
-                             @"iOS 18 / iOS 26 单实例内存上限约为 1440MB，玩大型整合包时可能因内存不足崩溃。\n\n"
-                              "解决方法：\n"
-                              "使用 GetMoreRam (LiveContainer 插件) 解除内存限制。\n"
-                              "GetMoreRam 仓库：github.com/hugeBlack/GetMoreRam\n\n"
-                              "安装后重启启动器即可生效。\n\n"
-                              "如果不使用 LiveContainer，可尝试降低内存分配（设置 > Java > 内存分配），"
-                              "但部分整合包在内存限制下可能无法正常运行。")
+                             @"On iOS 18 and iOS 26 an app can use about 1440 MB of memory, so large modpacks may run out and crash.\n\n"
+                              "What to do:\n"
+                              "Use GetMoreRam (a LiveContainer plugin) to remove the memory limit.\n"
+                              "GetMoreRam: github.com/hugeBlack/GetMoreRam\n\n"
+                              "Restart the launcher after installing it.\n\n"
+                              "If you don't use LiveContainer, try allocating less memory (Settings > Java > Memory), "
+                              "but some modpacks may not run within the limit.")
                   preferredStyle:UIAlertControllerStyleAlert];
 
     [alert addAction:[UIAlertAction actionWithTitle:@"GetMoreRam"
@@ -2078,7 +2078,7 @@
 
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
     if (section == 0) { // Add to general section
-        NSString *versionString = [NSString stringWithFormat:@"Cherry Launcher %@\n%@ on %@ (%s)\nPID: %d",
+        NSString *versionString = [NSString stringWithFormat:@"Cherry %@\n%@ on %@ (%s)\nPID: %d",
             NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"],
             UIDevice.currentDevice.completeOSVersion, [HostManager GetModelName], getenv("POJAV_DETECTEDINST"), getpid()];
         

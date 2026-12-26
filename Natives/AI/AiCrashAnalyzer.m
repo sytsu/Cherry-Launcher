@@ -16,160 +16,161 @@
 }
 
 - (NSString *)summary {
-    return @"分析日志或崩溃报告，识别已知错误类型并给出通俗的解释与修复建议。"
-           "\n参数（二选一）："
-           "\n  - log（string，可选）：启动日志全文（通常来自 read_latest_log）。"
-           "\n  - crashReport（string，可选）：崩溃报告全文（通常来自 read_crash_report）。"
-           "\n至少提供一个入参。返回 JSON：{matched, category, explanation, suggestions}。"
-           "\ncategory 取值：内存不足 / JNI 初始化失败 / 图形初始化失败 / Java 版本不符 / 数值越界 / "
-           "iOS-妙控键盘崩溃 / iOS-MC 26.2 OpenGL 语法错误 / iOS-MC 26.3-Snapshot4 启动失败（SDL3） / "
-           "iOS-启动器自身闪退 / iOS-LWJGL 魔改兼容问题 / iOS-启动黑屏/直接闪退（JIT） / 未知。"
-           "\n边界：仅内置规则匹配，不承诺 100% 命中；未命中时给出通用排查建议。";
+    return @"Analyze a log or crash report, identify known errors, and give a plain explanation and suggested fixes. "
+           "\nParameters (use one form): "
+           "\n  - log (string, optional): the full launch log (usually from read_latest_log). "
+           "\n  - crashReport (string, optional): the full crash report (usually from read_crash_report). "
+           "\nGive at least one. Returns JSON: {matched, category, explanation, suggestions}. "
+           "\ncategory is one of: Out of memory / JNI initialization failed / Graphics initialization failed / Wrong Java version / Value out of range / "
+           "iOS: Magic Keyboard crash / iOS: MC 26.2 OpenGL syntax error / iOS: MC 26.3-Snapshot4 fails to start (SDL3) / "
+           "iOS: launcher crash / iOS: modified LWJGL compatibility / iOS: black screen or crash at launch (JIT) / Unknown. "
+           "\nLimits: only matches built-in rules, so it won't recognize everything. When nothing matches, it gives general troubleshooting advice.";
 }
 
 /// 单个匹配规则：catgeory + alternatives（每组 alt 的关键词需全部命中才算该 alt 匹配）
 - (NSArray<NSDictionary *> *)ruleTable {
     return @[
         @{
-            @"category": @"内存不足",
+            @"category": @"Out of memory",
             @"alternatives": @[
                 @[@"OutOfMemoryError"],
             ],
-            @"explanation": @"这就像你每个月的工资就那么多，却要同时付房租、水电和零食钱，最后余额见底了。"
-                            "游戏的内存（可用空间）不够用，Java 想再申请内存时被系统拒绝，于是崩溃。",
+            @"explanation": @"It's like having a fixed salary but paying for rent, bills and snacks at once: the balance hits zero. "
+                            "The game ran out of memory. Java asked for more, the system refused, and it crashed.",
             @"suggestions": @[
-                @"在启动器设置中调大游戏分配内存（Java 参数里的 -Xmx，让「工资」多起来）。",
-                @"关闭或减少已安装的模组、光影包，减轻「房租压力」。",
-                @"若修改内存也不行，尝试降低渲染距离、关闭光影。",
+                @"Raise the game's memory in the launcher settings (-Xmx in the Java arguments), like getting a bigger salary.",
+                @"Turn off or remove some mods and shader packs, like lowering your rent.",
+                @"If more memory doesn't help, lower the render distance and turn off shaders.",
             ],
         },
         @{
-            @"category": @"JNI 初始化失败",
+            @"category": @"JNI initialization failed",
             @"alternatives": @[
                 @[@"Failed to initialize JNI", @"META-INF"],
                 @[@"java.lang.UnsatisfiedLinkError"],
             ],
-            @"explanation": @"JNI 就像你的「签证」，负责让游戏（Java）和本机核心库之间通行。"
-                            "如果签证过期或证件不齐（原生库缺失/版本不对），Java 就放行不了，启动直接失败。",
+            @"explanation": @"JNI is like a visa that lets the game (Java) reach the device's native libraries. "
+                            "If the visa has expired or papers are missing (a native library is missing or the wrong version), Java can't get through and the launch fails.",
             @"suggestions": @[
-                @"重新安装/重下游戏本体，让核心库完整落盘。",
-                @"确认使用的是完整版 Java 运行时（不要用精简版）。",
-                @"若字库损坏，删除该版本后重新安装对应版本。",
+                @"Reinstall the game so that its core libraries are complete.",
+                @"Make sure you're using a full Java runtime, not a slimmed-down one.",
+                @"If a library is damaged, delete this version and install it again.",
             ],
         },
         @{
-            @"category": @"图形初始化失败",
+            @"category": @"Graphics initialization failed",
             @"alternatives": @[
                 @[@"OpenGL", @"GLFW error"],
                 @[@"GLX"],
             ],
-            @"explanation": @"就像司机拿着 B 照却要开大货车，发现驾照不对口。"
-                            "游戏想用图形接口（OpenGL/GLFW/GLX）初始化显示，但当前渲染器支持不完整或驱动不兼容。",
+            @"explanation": @"It's like turning up to drive a truck with only a car license. "
+                            "The game tried to set up its display through a graphics API (OpenGL/GLFW/GLX), but the current renderer doesn't fully support it or isn't compatible.",
             @"suggestions": @[
-                @"在启动器设置中切换到其它渲染器（如 MobileGlues / GL4ES / Auto）。",
-                @"更新启动器或游戏到较新版本，或降低 OpenGL 版本要求。",
-                @"在设置里重置/恢复默认渲染配置后再试。",
+                @"Switch to another renderer in the launcher settings (such as MobileGlues / GL4ES / Auto).",
+                @"Update the launcher or the game, or choose a version that needs an older OpenGL.",
+                @"Reset the renderer settings to their defaults and try again.",
             ],
         },
         @{
-            @"category": @"Java 版本不符",
+            @"category": @"Wrong Java version",
             @"alternatives": @[
                 @[@"Unsupported Java version"],
                 @[@"Java 8"],
             ],
-            @"explanation": @"就像用普通话跟只会说方言的人聊天，鸡同鸭讲。"
-                            "这个游戏版本要求的 Java 与启动器当前给它的 Java 不匹配，导致无法启动。",
+            @"explanation": @"It's like two people trying to talk in different languages. "
+                            "This game version needs a different Java from the one the launcher is using, so it can't start.",
             @"suggestions": @[
-                @"在启动器版本管理里确认该游戏版本要求的 Java 版本，安装对应的 Java（8/17/21 等）。",
-                @"使用启动器推荐的自动选择 Java 版本的选项。",
+                @"Check which Java this game version needs in the launcher's version manager, and use that one (8/17/21 and so on).",
+                @"Use the launcher's option to choose the Java version automatically.",
             ],
         },
         @{
-            @"category": @"数值越界",
+            @"category": @"Value out of range",
             @"alternatives": @[
                 @[@"Zombie"],
                 @[@"invalid range"],
             ],
-            @"explanation": @"就像往只有 3 个抽屉的柜子塞 5 个盒子，数字对不上号。"
-                            "某个数值（版本/索引/范围）超出了合法区间，通常是配置文件被损坏或版本号不匹配导致。",
+            @"explanation": @"It's like putting 5 boxes into a cabinet with only 3 drawers: the numbers don't add up. "
+                            "A value (version, index or range) is outside what's allowed, usually because of a damaged config file or mismatched versions.",
             @"suggestions": @[
-                @"删除/重置该实例的相关配置文件后重新创建。",
-                @"重新安装该游戏版本，避免混用损坏的旧配置。",
+                @"Delete or reset this instance's config files and create them again.",
+                @"Reinstall this game version, and don't reuse old damaged config files.",
             ],
         },
         // ===== iOS 环境已知错误（enhance-ai-agent Task 17）=====
         @{
-            @"category": @"iOS-妙控键盘崩溃",
+            @"category": @"iOS: Magic Keyboard crash",
             @"alternatives": @[
                 @[@"Magic Keyboard", @"crash"],
                 @[@"妙控键盘"],
+                @[@"Magic Keyboard"],
             ],
-            @"explanation": @"这是 iOS 平台点击妙控键盘（Magic Keyboard）触发的已知崩溃，开发者已知晓该问题。",
+            @"explanation": @"This is a known crash on iOS that happens when a Magic Keyboard is clicked.",
             @"suggestions": @[
-                @"开发者已知该问题，请耐心等待开发者修复。",
-                @"修复前尽量避免连接/点击妙控键盘，或改用触屏与虚拟键盘操作。",
+                @"This is a known problem. Please wait for a fix.",
+                @"Until it's fixed, avoid connecting or clicking a Magic Keyboard. Use the touch controls and on-screen keyboard instead.",
             ],
         },
         @{
-            @"category": @"iOS-MC 26.2 OpenGL 语法错误",
+            @"category": @"iOS: MC 26.2 OpenGL syntax error",
             @"alternatives": @[
                 @[@"26.2", @"OpenGL", @"syntax"],
                 @[@"GL_INVALID_OPERATION", @"syntax error"],
             ],
-            @"explanation": @"Minecraft 26.2 在 iOS 渲染层触发了 OpenGL 语法错误，是当前渲染器与该版本的兼容性问题。",
+            @"explanation": @"Minecraft 26.2 hit an OpenGL syntax error in the iOS rendering layer. The current renderer isn't compatible with this version.",
             @"suggestions": @[
-                @"把该实例的渲染器切换为 MoltenVK（set_setting：key=video.renderer, value=MoltenVK）。",
-                @"切换渲染器后重新启动游戏验证。",
+                @"Switch this instance's renderer to MoltenVK (set_setting: key=video.renderer, value=MoltenVK).",
+                @"Then start the game again to check.",
             ],
         },
         @{
-            @"category": @"iOS-MC 26.3-Snapshot4 启动失败（SDL3）",
+            @"category": @"iOS: MC 26.3-Snapshot4 fails to start (SDL3)",
             @"alternatives": @[
                 @[@"26.3-Snapshot4"],
                 @[@"SDL3"],
             ],
-            @"explanation": @"Mojang 在 26.3-Snapshot4 把渲染库从 LWJGL 改为 SDL3，iOS 端暂未实现对应支持，因此无法启动。",
+            @"explanation": @"Mojang replaced LWJGL's windowing with SDL3 in 26.3-Snapshot4. iOS doesn't support that snapshot, so it can't start.",
             @"suggestions": @[
-                @"目前无解，建议换用其它 Minecraft 版本（如 26.2 或更早的正式版）。",
+                @"There is no fix. Use another Minecraft version, such as 26.2 or an earlier release.",
             ],
         },
         @{
-            @"category": @"iOS-启动器自身闪退",
+            @"category": @"iOS: launcher crash",
             @"alternatives": @[
                 @[@"启动器", @"闪退"],
                 @[@"launcher", @"SIGKILL"],
             ],
-            @"explanation": @"启动器自身发生了闪退（而非游戏崩溃），需要开发者介入排查。",
+            @"explanation": @"The launcher itself crashed, not the game. The developer needs to look into it.",
             @"suggestions": @[
-                @"通过 GitHub Issues 或官方 QQ 群（966475918）上报该问题，附上 latestlog.txt。",
-                @"开发者一般在法定节假日集中修复此类问题。",
+                @"Report it on GitHub Issues (github.com/sytsu/Cherry-Launcher/issues) and attach latestlog.txt.",
+                @"Include your device, iOS version and what you were doing when it crashed.",
             ],
         },
         @{
-            @"category": @"iOS-LWJGL 魔改兼容问题",
+            @"category": @"iOS: modified LWJGL compatibility",
             @"alternatives": @[
                 @[@"LWJGL", @"UnsatisfiedLinkError"],
                 @[@"LWJGL", @"no such function"],
                 @[@"LWJGL", @"NoSuchMethodError"],
             ],
-            @"explanation": @"5.0.0 公测起开发者魔改了 LWJGL 3.3.3 以适配 Minecraft 26.2（含部分 3.4.1 特性），"
-                            "这可能导致部分旧版本游戏无法启动。",
+            @"explanation": @"The launcher uses a modified LWJGL 3.3.3 to support Minecraft 26.2 (with some 3.4.1 features). "
+                            "This may stop some older game versions from starting.",
             @"suggestions": @[
-                @"确认游戏版本与 LWJGL 版本的兼容性（旧版本游戏建议用对应旧版实例配置）。",
-                @"通过 GitHub Issues 或官方 QQ 群（966475918）反馈具体版本组合。",
+                @"Check that the game version works with this LWJGL version. Older versions work best in an instance set up for them.",
+                @"Report the exact combination of versions on GitHub Issues (github.com/sytsu/Cherry-Launcher/issues).",
             ],
         },
         @{
-            @"category": @"iOS-启动黑屏/直接闪退（JIT）",
+            @"category": @"iOS: black screen or crash at launch (JIT)",
             @"alternatives": @[
                 @[@"JIT", @"SIGSEGV"],
                 @[@"JIT", @"SIGTRAP"],
                 @[@"ptrace", @"debugged"],
             ],
-            @"explanation": @"属于 JIT（即时编译）未正确开启导致的问题：启动后黑屏或直接闪退。",
+            @"explanation": @"JIT (just-in-time compilation) isn't enabled correctly, which causes a black screen or a crash at launch.",
             @"suggestions": @[
-                @"建议换用 StikDebug 或 LiveContainer 开启 JIT 后再启动游戏。",
-                @"开发者已知晓该问题，等待后续修复。",
+                @"Enable JIT with StikDebug or LiveContainer, then start the game again.",
+                @"If it still happens, report it on GitHub Issues with your log.",
             ],
         },
     ];
@@ -186,7 +187,7 @@
 
     if (log.length == 0 && crash.length == 0) {
         NSError *err = [NSError errorWithDomain:@"AiTool" code:400
-                                       userInfo:@{NSLocalizedDescriptionKey: @"参数 log 与 crashReport 至少提供一个"}];
+                                       userInfo:@{NSLocalizedDescriptionKey: @"Give at least one of log and crashReport"}];
         completion(nil, err);
         return;
     }
@@ -221,12 +222,12 @@
     if (!matchedResult) {
         matchedResult = @{
             @"matched": @NO,
-            @"category": @"未知",
-            @"explanation": @"没有匹配到已知错误类型，无法直接定位原因。",
+            @"category": @"Unknown",
+            @"explanation": @"This doesn't match a known error, so the cause can't be identified directly.",
             @"suggestions": @[
-                @"再尝试启动一次，观察是否必现。",
-                @"把完整日志或导出的崩溃报告发给社区/开发者在论坛反馈。",
-                @"临时关闭模组和光影，逐个排查是否为某个资源导致。",
+                @"Start the game again and see whether it happens every time.",
+                @"Share the full log or exported crash report with the community or the developer.",
+                @"Turn off mods and shaders for now, then check them one at a time to find the cause.",
             ],
         };
     }

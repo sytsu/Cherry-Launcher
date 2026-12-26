@@ -123,7 +123,7 @@ static NSString * const kAiSessionMessagesDidChangeNotification = @"AiSessionMes
     if (!session) {
         if (completionHandler) {
             dispatch_async(dispatch_get_main_queue(), ^{
-                completionHandler([NSError errorWithDomain:@"AiAgent" code:1 userInfo:@{NSLocalizedDescriptionKey: @"会话为空"}]);
+                completionHandler([NSError errorWithDomain:@"AiAgent" code:1 userInfo:@{NSLocalizedDescriptionKey: @"The chat is empty"}]);
             });
         }
         return;
@@ -133,7 +133,7 @@ static NSString * const kAiSessionMessagesDidChangeNotification = @"AiSessionMes
     if (self.running) {
         if (completionHandler) {
             dispatch_async(dispatch_get_main_queue(), ^{
-                completionHandler([NSError errorWithDomain:@"AiAgent" code:3 userInfo:@{NSLocalizedDescriptionKey: @"上一条回复尚未完成，请稍候或先点停止"}]);
+                completionHandler([NSError errorWithDomain:@"AiAgent" code:3 userInfo:@{NSLocalizedDescriptionKey: @"The last reply isn't finished. Wait for it, or tap Stop first."}]);
             });
         }
         return;
@@ -164,7 +164,7 @@ static NSString * const kAiSessionMessagesDidChangeNotification = @"AiSessionMes
 
     // 轮数护栏
     if (self.toolRound >= kMaxToolRounds) {
-        AiMessage *capMsg = [AiMessage messageWithRole:@"assistant" content:@"本轮工具调用已达上限，请让用户进一步说明。"];
+        AiMessage *capMsg = [AiMessage messageWithRole:@"assistant" content:@"The tool call limit for this turn has been reached. Ask the user for more details."];
         [session.messages addObject:capMsg];
         [self saveSession:session];
         self.running = NO;
@@ -178,10 +178,10 @@ static NSString * const kAiSessionMessagesDidChangeNotification = @"AiSessionMes
 
     // 动态注入今天日期（gameDir 自动命名「MC版本 加载器 YYYY.MM.DD」需要）
     NSDateFormatter *dateFmt = [[NSDateFormatter alloc] init];
-    dateFmt.locale = [[NSLocale alloc] initWithLocaleIdentifier:@"zh_CN"];
-    [dateFmt setDateFormat:@"yyyy 年 M 月 d 日"];
-    NSString *todayLine = [NSString stringWithFormat:@"今天是 %@。若需新建游戏目录，命名格式为「Minecraft版本 加载器 YYYY.MM.DD」。", [dateFmt stringFromDate:[NSDate date]]];
-    systemPrompt = [systemPrompt stringByAppendingString:[NSString stringWithFormat:@"\n\n【今天日期】%@", todayLine]];
+    dateFmt.locale = [[NSLocale alloc] initWithLocaleIdentifier:@"en_US_POSIX"];
+    [dateFmt setDateFormat:@"MMMM d, yyyy"];
+    NSString *todayLine = [NSString stringWithFormat:@"Today is %@. When creating a game directory, name it \"MinecraftVersion Loader YYYY.MM.DD\".", [dateFmt stringFromDate:[NSDate date]]];
+    systemPrompt = [systemPrompt stringByAppendingString:[NSString stringWithFormat:@"\n\n[Today's date] %@", todayLine]];
 
     // 2. 工具定义
     NSArray *tools = [[AiToolRegistry sharedRegistry] openAIToolSchemas];
@@ -190,12 +190,12 @@ static NSString * const kAiSessionMessagesDidChangeNotification = @"AiSessionMes
     // 若系统提示未点明，模型往往只给文字建议而不主动调用工具。
     // 因此在存在工具时向 system prompt 追加一句明确的能力说明（不覆盖用户自定义内容，仅追加其尾）。
     if (tools.count > 0) {
-        systemPrompt = [systemPrompt stringByAppendingString:@"\n\n你可以调用内置工具来直接操控启动器，例如：排查并分析崩溃日志、读取已安装的游戏版本与组件状态、直接安装 Minecraft 版本或 Fabric/Quilt 加载器（未装原版会自动先装，Fabric 会自动装 Fabric API）、下载/安装模组、光影、资源包、数据包（自动匹配实例 MC 版本）、查看与修改启动器设置（总设置与实例设置）、新建游戏目录（create_instance）、管理待办清单（todo_*）、查看下载进度（check_downloads）、读取多份日志（read_logs，含启动器日志）。"
-            "版本号约定：install_loader 的 loaderVersion 与 install_* 的 versionId 均可传 \"latest\" 表示最新稳定版，无需先拉版本列表。"
-            "安装顺序纪律：必须先装原版再装加载器——调用 install_loader 前先用 list_instances 确认目标实例的原版已装好，未装则先调 install_game_version 装原版，成功后才装加载器，最后才装 Mod；卸载/切换目录同理，先补原版。"
-            "这些安装全部自动完成，用户可在下载中心实时查看进度，你无需也不应让用户去下载页手动操作（Forge/NeoForge/OptiFine 除外，它们需要图形安装器）。"
-            "你可以并行执行多个工具调用；下载类工具可后台执行（wait=false）后继续做其它事，稍后用 check_downloads 查进度。"
-            "当用户的请求可以通过这些工具完成时，请主动调用合适的工具去执行，而不是只给出文字建议；也请结合工具返回结果继续推进任务。"];
+        systemPrompt = [systemPrompt stringByAppendingString:@"\n\nYou can control the launcher directly with built-in tools. For example, you can: find and analyze crash logs; read installed game versions and component status; install Minecraft versions or the Fabric/Quilt loaders (vanilla is installed first if missing, and Fabric also installs Fabric API); download and install mods, shaders, resource packs and data packs (matched to the instance's MC version); view and change launcher settings (global and per instance); create game directories (create_instance); manage a to-do list (todo_*); check download progress (check_downloads); and read several logs at once (read_logs, including the launcher log)."
+            "Version numbers: loaderVersion in install_loader and versionId in install_* both accept \"latest\" for the latest stable version, so you don't need to fetch the version list first. "
+            "Install order: always install vanilla before the loader. Before calling install_loader, use list_instances to check that the target instance has vanilla installed. If not, install it with install_game_version, then install the loader, and install mods last. The same applies when uninstalling or switching directories: restore vanilla first. "
+            "All of these installs are automatic and the user can follow them live in the download center. You don't need to, and shouldn't, ask the user to do it by hand on the download page (except for Forge/NeoForge/OptiFine, which need a graphical installer). "
+            "You can run several tool calls in parallel. Download tools can run in the background (wait=false) while you do other things; check on them later with check_downloads. "
+            "When these tools can do what the user asks, use them instead of only giving written advice, and keep the task moving based on what they return."];
     }
     if (systemPrompt.length > 0) {
         [payloadMessages addObject:[AiMessage messageWithRole:@"system" content:systemPrompt]];
@@ -379,12 +379,12 @@ static NSString * const kAiSessionMessagesDidChangeNotification = @"AiSessionMes
         // 重试护栏：同一 callID 已执行 ≥3 次则不再回喂
         NSInteger attempts = [strongSelf.attempts[callID] integerValue];
         if (attempts >= kMaxToolAttempts) {
-            AiMessage *failMsg = [AiMessage toolResultMessageWithContent:[NSString stringWithFormat:@"多次尝试仍失败：%@", name ?: @""] toolCallID:callID];
+            AiMessage *failMsg = [AiMessage toolResultMessageWithContent:[NSString stringWithFormat:@"Still failing after several tries: %@", name ?: @""] toolCallID:callID];
             failMsg.toolName = name ?: @"";
             failMsg.toolSucceeded = NO;
             storeResult(idx, failMsg);
             terminalError = [NSError errorWithDomain:@"AiAgent" code:2
-                                            userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"工具 %@ 多次尝试仍失败", name ?: callID]}];
+                                            userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"Tool %@ still failed after several tries", name ?: callID]}];
             noteCompleted(done);
             return;
         }
@@ -393,7 +393,7 @@ static NSString * const kAiSessionMessagesDidChangeNotification = @"AiSessionMes
         // 校验工具是否存在
         id<AiTool> tool = [[AiToolRegistry sharedRegistry] toolForName:name ?: @""];
         if (!tool) {
-            AiMessage *unknownMsg = [AiMessage toolResultMessageWithContent:[NSString stringWithFormat:@"未知工具：%@", name ?: @""] toolCallID:callID];
+            AiMessage *unknownMsg = [AiMessage toolResultMessageWithContent:[NSString stringWithFormat:@"Unknown tool: %@", name ?: @""] toolCallID:callID];
             unknownMsg.toolName = name ?: @"";
             unknownMsg.toolSucceeded = NO;
             storeResult(idx, unknownMsg);
@@ -413,7 +413,7 @@ static NSString * const kAiSessionMessagesDidChangeNotification = @"AiSessionMes
                 if (!ss3) { if (done) done(); return; }
                 NSString *content = result;
                 if (content.length == 0 && error) content = error.localizedDescription;
-                if (content.length == 0) content = @"（无返回）";
+                if (content.length == 0) content = @"(No output)";
                 AiMessage *resMsg = [AiMessage toolResultMessageWithContent:content toolCallID:callID];
                 resMsg.toolName = name ?: @"";
                 resMsg.toolSucceeded = (error == nil);
@@ -424,13 +424,13 @@ static NSString * const kAiSessionMessagesDidChangeNotification = @"AiSessionMes
 
         // 安全确认（DangerousWrite 等需确认时阻塞等待用户选择）
         if ([[AiSafetyManager sharedManager] needsUserConfirmationForPermission:tool.permission]) {
-            [[AiSafetyManager sharedManager] requestConfirmationWithTitle:[NSString stringWithFormat:@"AI 请求执行「%@」", name ?: @""]
-                                                                  message:[NSString stringWithFormat:@"该工具需要你确认后才执行。\n参数：%@", arguments]
+            [[AiSafetyManager sharedManager] requestConfirmationWithTitle:[NSString stringWithFormat:@"AI wants to run \"%@\"", name ?: @""]
+                                                                  message:[NSString stringWithFormat:@"This tool needs your approval before it runs.\nParameters: %@", arguments]
                                                               completion:^(BOOL approved) {
                 __strong typeof(weakSelf) ss4 = weakSelf;
                 if (!ss4 || !ss4.running) { if (done) done(); return; }
                 if (!approved) {
-                    AiMessage *cancelMsg = [AiMessage toolResultMessageWithContent:@"用户已取消该操作" toolCallID:callID];
+                    AiMessage *cancelMsg = [AiMessage toolResultMessageWithContent:@"The user canceled this action" toolCallID:callID];
                     cancelMsg.toolName = name ?: @"";
                     cancelMsg.toolSucceeded = NO;
                     storeResult(idx, cancelMsg);

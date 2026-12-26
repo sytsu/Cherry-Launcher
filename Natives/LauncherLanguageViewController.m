@@ -65,8 +65,8 @@ NSString * const AmeLauncherLanguageChangedNotification = @"AmeLauncherLanguageC
 
 // 重取本页自身文案（标题 / 搜索占位 / 分组头）并刷新列表。语言变化时调用。
 - (void)ameRelocalize {
-    self.title = localize(@"preference.lang.title", @"语言");
-    self.searchController.searchBar.placeholder = localize(@"preference.lang.search_placeholder", @"搜索语言");
+    self.title = localize(@"preference.lang.title", @"Language");
+    self.searchController.searchBar.placeholder = localize(@"preference.lang.search_placeholder", @"Search languages");
     [self.tableView reloadData];
 }
 
@@ -99,8 +99,8 @@ NSString * const AmeLauncherLanguageChangedNotification = @"AmeLauncherLanguageC
 }
 
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
-    if (section == 0) return localize(@"preference.lang.section.system", @"系统");
-    return localize(@"preference.lang.section.available", @"可用语言");
+    if (section == 0) return localize(@"preference.lang.section.system", @"System");
+    return localize(@"preference.lang.section.available", @"Available Languages");
 }
 
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)indexPath {
@@ -117,7 +117,7 @@ NSString * const AmeLauncherLanguageChangedNotification = @"AmeLauncherLanguageC
     if (indexPath.section == 0) {
         // ★ [I18N]「跟随系统」：副标题给出"跟随系统时实际生效的语言"，含义明确，
         // 直接回答"系统英文→英文、系统中文→中文"。显示与实际渲染同一事实源。
-        cell.textLabel.text = localize(@"preference.lang.follow_system", @"跟随系统");
+        cell.textLabel.text = localize(@"preference.lang.follow_system", @"Use System Language");
         // ★ [I18N-PARTIAL] 生效语言若是"部分翻译"语言（如日语），这里同样带「部分翻译」标注。
         cell.detailTextLabel.text = AmeLauncherDisplayNameAnnotatedForLanguageCode(AmeLauncherEffectiveLanguageCode());
         cell.accessoryType = (currentOverride.length == 0) ? UITableViewCellAccessoryCheckmark : UITableViewCellAccessoryNone;

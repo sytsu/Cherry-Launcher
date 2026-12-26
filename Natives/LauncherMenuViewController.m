@@ -420,10 +420,19 @@
 }
 
 - (void)displayProgress:(NSString *)status {
-    if (status == nil) {
-        [(UIActivityIndicatorView *)self.toolbarItems[0].customView stopAnimating];
-    } else {
-        self.toolbarItems[1].title = status;
+    // AltKit may call back on a background thread.
+    if (!NSThread.isMainThread) {
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [self displayProgress:status];
+        });
+        return;
+    }
+    UIBarButtonItem *statusItem = self.toolbarItems.lastObject;
+    if (status != nil) {
+        statusItem.title = status;
+    } else if (self.toolbarItems.count > 1) {
+        // Remove the spinner: a stopped one leaves an empty glass circle on iOS 26+.
+        self.toolbarItems = @[statusItem];
     }
 }
 

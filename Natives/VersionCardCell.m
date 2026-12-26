@@ -33,9 +33,9 @@
 - (CGRect)textRectForBounds:(CGRect)bounds limitedToNumberOfLines:(NSInteger)numberOfLines {
     CGRect insetRect = UIEdgeInsetsInsetRect(bounds, self.textInsets);
     CGRect textRect = [super textRectForBounds:insetRect limitedToNumberOfLines:numberOfLines];
-    textRect.origin.x -= self.textInsets.left;
-    textRect.origin.y -= self.textInsets.top;
-    return textRect;
+    // Grow the text's rect by the insets, so the label asks for enough room and the text is not clipped.
+    UIEdgeInsets outsets = UIEdgeInsetsMake(-self.textInsets.top, -self.textInsets.left, -self.textInsets.bottom, -self.textInsets.right);
+    return UIEdgeInsetsInsetRect(textRect, outsets);
 }
 - (void)drawTextInRect:(CGRect)rect {
     [super drawTextInRect:UIEdgeInsetsInsetRect(rect, self.textInsets)];
@@ -257,11 +257,11 @@
     UIColor *typeColor = [UIColor systemGreenColor];
     NSString *typeText = localize(@"i18n_str_2058", nil);
 
-    if ([type isEqualToString:@"正式版"] || [type isEqualToString:@"release"]) {
+    if ([type isEqualToString:@"Release"] || [type isEqualToString:@"release"]) {
         iconName = @"cube.fill";
         typeColor = [UIColor systemGreenColor];
         typeText = localize(@"i18n_str_2058", nil);
-    } else if ([type isEqualToString:@"测试版"] || [type isEqualToString:@"snapshot"]) {
+    } else if ([type isEqualToString:@"Snapshot"] || [type isEqualToString:@"snapshot"]) {
         iconName = @"hammer.fill";
         typeColor = [UIColor systemOrangeColor];
         typeText = localize(@"i18n_str_2059", nil);

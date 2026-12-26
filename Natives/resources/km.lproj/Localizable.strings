@@ -78,7 +78,7 @@
 "custom_controls.error.incompatible" = "此控件版本（代码 %d）在当前启动器版本中尚未实现。";
 "custom_controls.hint" = "长按屏幕上的任意位置以获取更多选项";
 
-"init.migrateDir" = "目前 Amethyst 数据目录为%@。所有的游戏资源已移动到最新目录。";
+"init.migrateDir" = "目前 Cherry 数据目录为%@。所有的游戏资源已移动到最新目录。";
 
 "java.error.missing_main_class" = "%@ 缺少 main class 属性。如果这是一个 mod，请将其放入所选实例的 “mods” 文件夹。";
 "java.error.missing_runtime" = "%@ 需要 Java %d 或更高版本才能运行。请先安装并在 管理运行时 中指定。";
@@ -92,7 +92,7 @@
 "launcher.menu.import_modpack" = "导入整合包";
 
 "launcher.wait_jit.title" = "请等待应用获取到JIT(Just-in-time)";
-"launcher.wait_jit.message" = "Amethyst启动器必须要JIT (Just-in-time) 权限才能启动游戏";
+"launcher.wait_jit.message" = "Cherry启动器必须要JIT (Just-in-time) 权限才能启动游戏";
 "launcher.wait_jit_trollstore.message" = "如果仍然看到此消息，请在 TrollStore 中启用 URL Scheme。";
 
 "login.error.username.outOfRange" = "用户名必须在 3-16 个字符以内";
@@ -123,9 +123,9 @@
 "login.option.local" = "本地账户";
 "login.option.3rdparty" = "第三方账户";
 
-"login.warn.title.legacy_device" = "Amethyst 的下一个版本将与此设备不兼容。";
+"login.warn.title.legacy_device" = "Cherry 的下一个版本将与此设备不兼容。";
 "login.warn.message.legacy_device" = "运行下一个主要版本，需要一台能够运行 iOS 14 的设备。";
-"login.warn.title.legacy_ios" = "Amethyst 的下一个版本将需要系统更新。";
+"login.warn.title.legacy_ios" = "Cherry 的下一个版本将需要系统更新。";
 "login.warn.message.legacy_ios" = "运行下一个主要版本，需要一台能够运行 iOS 14 或更高版本的设备。";
 "login.warn.title.limited_ram" = "该设备的可用内存有限。";
 "login.warn.message.limited_ram" = "我们建议启用自动分配内存大小，以防止不稳定和性能问题。";
@@ -169,7 +169,7 @@
 "preference.section.general" = "启动器设置";
 "preference.section.ai" = "AI 助手";
 "preference.section.video" = "视频设置";
-"preference.section.footer.video" = "自动渲染器允许 Amethyst 选择基于 Minecraft 版本的最佳选项。减少分辨率降低 GPU 工作量以提高性能。";
+"preference.section.footer.video" = "自动渲染器允许 Cherry 选择基于 Minecraft 版本的最佳选项。减少分辨率降低 GPU 工作量以提高性能。";
 "preference.section.mobileglues" = "MobileGlues 渲染器";
 "preference.section.footer.mobileglues" = "这些设置在渲染器选择为 MobileGlues 或 Vulkan 时生效。Vulkan 渲染器的 OpenGL 回退使用 MobileGlues（对齐 Ynnyny 仓库），config.json 会被读取。Auto 渲染器会被解析为 ANGLE，不会加载 MobileGlues，设置不生效。配置将在游戏启动时写入 <POJAV_HOME>/MG/config.json。";
 "preference.section.control" = "自定义控制键";
@@ -219,11 +219,11 @@
 "preference.title.jitstreamer_server" = "JitStreamer的服务器地址";
 "preference.detail.jitstreamer_server" = "该选项将自定义获取 JIT 权限地址的 JitStreamer 服务器。能用就别动！";
 "preference.title.enable_altkit" = "使用 AltKit 启用 JIT";
-"preference.detail.enable_altkit" = "启用时，Amethyst 将尝试连接到本地 AltServers 以启用 JIT。";
+"preference.detail.enable_altkit" = "启用时，Cherry 将尝试连接到本地 AltServers 以启用 JIT。";
 "preference.title.appicon" = "设置应用图标";
 "preference.detail.appicon" = "自定义图标目前不可用,会在接下来的版本中恢复此功能。";
-"preference.title.appicon-default" = "设置 Amethyst 图标为浅色";
-"preference.title.appicon-dark" = "设置 Amethyst 图标为深色";
+"preference.title.appicon-default" = "设置 Cherry 图标为浅色";
+"preference.title.appicon-dark" = "设置 Cherry 图标为深色";
 "preference.title.appicon-development" = "已封装开发";
 "preference.title.hidden_sidebar" = "默认隐藏主菜单侧边栏";
 "preference.detail.hidden_sidebar" = "允许您在 iOS 14 及更高版本中默认或旋转中隐藏主菜单上的侧边栏。";
@@ -268,7 +268,7 @@
 "preference.title.fullscreen_airplay" = "全屏 AirPlay";
 "preference.detail.fullscreen_airplay" = "允许在外部显示器上全屏显示游戏，而不是直接镜像显示。";
 "preference.title.silence_other_audio" = "游戏打开时暂停音频";
-"preference.detail.silence_other_audio" = "启用后将允许 Amethyst 在启动游戏时暂停其他应用的音频。";
+"preference.detail.silence_other_audio" = "启用后将允许 Cherry 在启动游戏时暂停其他应用的音频。";
 "preference.title.silence_with_switch" = "使用静音开关禁用音频";
 "preference.detail.silence_with_switch" = "启用时，可以使用静音模式禁用音频，耳机和外部扬声器不受此影响。";
 "preference.title.allow_microphone" = "允许麦克风输入";
@@ -546,8 +546,8 @@
 
 "提示" = "提示";
 
-"announcement.preview_version" = "欢迎使用Amethyst iOS Remastered测试版！";
-"announcement.latest_version" = "欢迎使用Amethyst iOS Remastered！当前已是最新正式版。";
+"announcement.preview_version" = "欢迎使用Cherry测试版！";
+"announcement.latest_version" = "欢迎使用Cherry！当前已是最新正式版。";
 "announcement.new_version_available" = "发现新版本：%@";
 "announcement.download_button" = "前往下载";
 
@@ -1229,10 +1229,10 @@
 "i18n_str_356" = "点击进入 ✨";
 "i18n_str_357" = "未登录";
 "i18n_str_358" = "检测失败";
-"i18n_str_359" = "欢迎使用 Amethyst iOS Remastered 测试版！";
-"i18n_str_360" = "欢迎使用 Amethyst iOS Remastered！";
+"i18n_str_359" = "欢迎使用 Cherry 测试版！";
+"i18n_str_360" = "欢迎使用 Cherry！";
 "i18n_str_361" = "发现新版本：v%@";
-"i18n_str_362" = "欢迎使用 Amethyst iOS Remastered！当前已是最新版本。";
+"i18n_str_362" = "欢迎使用 Cherry！当前已是最新版本。";
 "i18n_str_363" = "切换游戏目录失败：无法创建符号链接\n\n%@";
 "i18n_str_364" = "Java 运行时 %@";
 "i18n_str_365" = "正在解压运行时";
@@ -2041,7 +2041,7 @@
 "jit.wait.abort.title" = "JIT not available";
 "preference.debug.jit_enabler.jitstreamer" = "JitStreamer-EB";
 "jit.wait.trollstore" = "Enable JIT for this app in TrollStore, then return to the launcher. Waiting up to 30 seconds…";
-"login.warn.title.ios19_jitdead" = "Amethyst is not supported on iOS 26 or later.";
+"login.warn.title.ios19_jitdead" = "Cherry is not supported on iOS 26 or later.";
 "preference.debug.jit_enabler.manual" = "Manual (attach a debugger yourself)";
 "preference.debug.jit_enabler.sidejitserver" = "SideJITServer (Shortcut)";  // ★ [JIT-ADAPT]
 "preference.debug.jit_enabler.altstore" = "AltStore / AltJIT";  // ★ [JIT-ADAPT]
@@ -2069,7 +2069,7 @@
 "i18n_str_jit26_pending" = "JIT: Enabled (attaches on launch)";
 "preference.style.footer.unsupported" = "This system is older than iOS 26, so only the Native style is available. The launcher uses standard system materials instead of drawing its own glass.";
 "update_dialog.later" = "Later";
-"login.warn.message.ios19_jitdead" = "Due to changes in iOS that inhibit the ability to enable JIT, Amethyst cannot work in its current state and requires heavy research to find a new path forward.\nPressing OK will close the app.";  // ★ [AUDIT-FIX]
+"login.warn.message.ios19_jitdead" = "Due to changes in iOS that inhibit the ability to enable JIT, Cherry cannot work in its current state and requires heavy research to find a new path forward.\nPressing OK will close the app.";  // ★ [AUDIT-FIX]
 "jit.wait.auto" = "Waiting for JIT to become ready. Enable JIT for this app with your JIT tool (TrollStore, StikDebug, SideStore / SideJIT, JitStreamer, …), then return to the launcher. Waiting up to 30 seconds…";
 "preference.detail.jit26_script_disable" = "Stop sending UniversalJIT26.js to the JIT tool when launching the game (plain debugger-attach JIT). Only turn this on if your tool doesn't support scripts or the script misbehaves; devices that need system-level memory mapping (TXM) may fail to launch the game with this enabled.";
 "jit.wait.timeout.message" = "Tried to launch your JIT enabler, but JIT was not ready within 30 seconds, so the launch was canceled. Enable JIT for this app and try again (you can also change the JIT enabler in Settings).";

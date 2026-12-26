@@ -520,13 +520,13 @@ NSString *AmeLauncherDisplayNameAnnotatedForLanguageCode(NSString *code) {
     NSString *name = AmeLauncherDisplayNameForLanguageCode(code);
     if (!AmeLauncherIsPartiallyTranslatedLanguage(code)) return name;
     return [NSString stringWithFormat:@"%@%@", name,
-            localize(@"preference.lang.partial_suffix", @"部分翻译标注后缀")];
+            localize(@"preference.lang.partial_suffix", @"Suffix for partial translations")];
 }
 
 // ★ [I18N-PARTIAL] 部分翻译语言的补充说明（如「部分界面仍为中文」）；非部分翻译返回 nil。
 NSString *AmeLauncherPartiallyTranslatedNoteForLanguageCode(NSString *code) {
     if (!AmeLauncherIsPartiallyTranslatedLanguage(code)) return nil;
-    return localize(@"preference.lang.partial_note", @"部分界面仍为中文");
+    return localize(@"preference.lang.partial_note", @"Some screens are still in Chinese");
 }
 
 // ★ [I18N] 语言选单要列出的语言（= 真正支持的白名单，按显示名排序）。
@@ -540,7 +540,7 @@ NSArray<NSString *> *AmeLauncherAvailableLanguageCodes(void) {
     }];
 }
 
-#pragma mark - ★ [I18N] 翻译覆盖率（选单标"部分翻译"用）
+#pragma mark - ★ [I18N] 翻译覆盖率（选单标"Partial translation"用）
 
 // ★ [I18N] 解析 <code>.lproj/Localizable.strings 为 键→值（仅用于覆盖率统计；
 // 运行时取词仍走 bundle）。解析失败返回 nil ⇒ 上层按 100% 处理，统计绝不砸界面。
@@ -641,7 +641,7 @@ void AmeLauncherPrimeLanguage(void) {
               [[NSBundle mainBundle] preferredLocalizations].firstObject ?: @"(nil)",
               [NSLocale preferredLanguages].firstObject ?: @"(nil)");
         if (bundle == nil) {
-            NSLog(@"[i18n][I18N-ORDER] ★ 警告:生效语言 %@ 没有对应 .lproj ⇒ 界面会整体回退英文", code);
+            NSLog(@"[i18n][I18N-ORDER] ★ Warning: the language %@ has no .lproj => the whole app falls back to English", code);
         }
     });
 }
@@ -1161,13 +1161,13 @@ BOOL AMEJITEnablerAppInstalled(void) {
 void AMEJITLogPocketJReadiness(NSString *context) {
     BOOL hasPairing = AMEJITHasPairingFile();
     NSLog(@"[JIT] [POCKETJ-JIT] readiness(%@): ios17_4=%@ get-task-allow=%@ "
-          @"enabler-app-installed=%@ pairing-file=%@ found=%@ (推荐位置=%@)",
+          @"enabler-app-installed=%@ pairing-file=%@ found=%@ (recommended location=%@)",
           context ?: @"?",
           AMEJITDeviceSupportsBuiltInStikJIT() ? @"YES" : @"NO",
           AMEJITHasGetTaskAllow() ? @"YES" : @"NO",
           AMEJITEnablerAppInstalled() ? @"YES" : @"NO",
           hasPairing ? @"YES" : @"NO",
-          hasPairing ? (AMEJITPairingFilePath() ?: @"(?)") : @"(未找到,已试多路径)",
+          hasPairing ? (AMEJITPairingFilePath() ?: @"(?)") : @"(not found, tried several paths)",
           AMEJITPairingFileCandidates().firstObject ?: @"(nil)");
 }
 
@@ -1272,7 +1272,7 @@ AMEJITEnablerActionResult AMEJITOpenConfiguredExternalEnabler(void) {
             @"sidestore://sidejit-enable?pid=%d", getpid()]];
     } else if ([enabler isEqualToString:@"stosdebug"]) {
         // StosDebug：stosdebug://enableJIT?bundleId=&appName=&script=<b64>
-        NSString *appName = [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleDisplayName"] ?: @"Amethyst";
+        NSString *appName = [NSBundle.mainBundle objectForInfoDictionaryKey:@"CFBundleDisplayName"] ?: @"Cherry";
         NSMutableString *u = [NSMutableString stringWithFormat:
             @"stosdebug://enableJIT?bundleId=%@&appName=%@", bundleId, appName];
         if (!noScript) {
@@ -1886,7 +1886,7 @@ BOOL amePCLVersionIsolationForProfile(NSDictionary *prof, NSString *concreteVers
     // 2) 自动判定（PCL: ShouldBeIndie 的 mods/saves 启发式）
     NSString *vid = amePCLProfileVersionId(prof, concreteVersionId);
     if (vid.length > 0 && amePCLVersionFolderHasUserData(vid)) {
-        NSLog(@"★ [VER-ISOLATE-PCL] 开启版本隔离（自动）：versions/%@ 下已有 mods/saves", vid);
+        NSLog(@"★ [VER-ISOLATE-PCL] Version isolation turned on (automatic): versions/%@ already has mods/saves", vid);
         return YES;
     }
 
@@ -1908,7 +1908,7 @@ NSString *amePCLVersionGameDirSubpath(NSDictionary *prof, NSString *concreteVers
 
     NSString *vid = amePCLProfileVersionId(prof, concreteVersionId);
     if (vid.length == 0) {
-        NSLog(@"★ [VER-ISOLATE-PCL] 版本 id 不可确定，本版本回退共享目录（不隔离）");
+        NSLog(@"★ [VER-ISOLATE-PCL] Can't determine the version id, so this version uses the shared folder (not isolated)");
         return @".";
     }
     return [NSString stringWithFormat:@"versions/%@", vid];
@@ -1956,14 +1956,14 @@ void amePCLMigrateVersionIsolationOnce(void) {
             if (alreadyIsolated) {
                 prof[@"versionIsolation"] = @"1";      // 显式落值 ⇒ 设置页可见、可回退
                 changed = YES;
-                NSLog(@"★ [VER-ISOLATE-PCL] 迁移：profile「%@」已存在版本隔离数据 ⇒ 显式置为开启", name);
+                NSLog(@"★ [VER-ISOLATE-PCL] Migration: profile \"%@\" already has isolated data => turning isolation on for it", name);
             }
         }
         if (changed) saveJSONToFile(pd, profPath);
     }
 
     setPrefObject(kAmePCLVersionIsolationMigrated, @YES);
-    NSLog(@"★ [VER-ISOLATE-PCL] 版本隔离一次性迁移完成（哨兵 %@）", kAmePCLVersionIsolationMigrated);
+    NSLog(@"★ [VER-ISOLATE-PCL] One-time version isolation migration finished (marker %@)", kAmePCLVersionIsolationMigrated);
 }
 
 // ★ [VER-ISOLATE-MIGRATE] ====================================================
@@ -2083,5 +2083,5 @@ BOOL ameVIWizardShouldPresent(void) {
 
 void ameVIWizardMarkDontShowAgain(void) {
     setPrefObject(kAmeVIWizardOffKey, @YES);   // 幂等：重复调用结果一致；只在用户选择时写一次
-    NSLog(@"★ [VI-FLOW] 向导：用户选「以后不再提示」⇒ 哨兵已落（%@），之后不再自动弹", kAmeVIWizardOffKey);
+    NSLog(@"★ [VI-FLOW] Guide: the user chose not to be shown it again => marker saved (%@), it won't open automatically again", kAmeVIWizardOffKey);
 }

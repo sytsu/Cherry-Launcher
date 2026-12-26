@@ -654,6 +654,9 @@ static NSInteger const kSectionVersions    = 1;
         self.countBadge.layer.cornerCurve = kCACornerCurveContinuous;
         self.countBadge.layer.masksToBounds = YES;
         self.countBadge.hidden = YES;
+        // Keep the badge at its own size; the title takes the remaining width.
+        [self.countBadge setContentHuggingPriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
+        [self.countBadge setContentCompressionResistancePriority:UILayoutPriorityRequired forAxis:UILayoutConstraintAxisHorizontal];
         [self addSubview:self.countBadge];
 
         [NSLayoutConstraint activateConstraints:@[
@@ -683,6 +686,7 @@ static NSInteger const kSectionVersions    = 1;
             // 计数徽章：右侧 18pt，顶部 8pt，最小宽度 18，高度 18
             [self.countBadge.trailingAnchor constraintEqualToAnchor:self.trailingAnchor constant:-18],
             [self.countBadge.centerYAnchor constraintEqualToAnchor:self.titleLabel.centerYAnchor],
+            [self.countBadge.widthAnchor constraintGreaterThanOrEqualToConstant:18],
             [self.countBadge.heightAnchor constraintEqualToConstant:18]
         ]];
     }
@@ -865,7 +869,7 @@ static NSInteger const kSectionVersions    = 1;
 /// 找到视图中的 FAB 按钮
 - (UIButton *)findFabButton {
     for (UIView *v in self.view.subviews) {
-        if ([v isKindOfClass:[UIButton class]] && [v.accessibilityLabel isEqualToString:@"新建版本"]) {
+        if ([v isKindOfClass:[UIButton class]] && [v.accessibilityLabel isEqualToString:@"New Version"]) {
             return (UIButton *)v;
         }
     }

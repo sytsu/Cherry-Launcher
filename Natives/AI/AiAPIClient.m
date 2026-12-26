@@ -50,7 +50,7 @@ static const NSTimeInterval kChunkThrottleInterval = 0.2;
                     onComplete:(void (^)(NSDictionary * _Nullable fullResponse, NSError * _Nullable error))onComplete {
     if (!provider || provider.baseURL.length == 0 || provider.model.length == 0) {
         NSError *err = [NSError errorWithDomain:@"AiAPIClient" code:100
-                                        userInfo:@{NSLocalizedDescriptionKey: @"AI 提供商配置不完整（缺少 baseURL 或 model）"}];
+                                        userInfo:@{NSLocalizedDescriptionKey: @"The AI provider is not fully set up (missing baseURL or model)"}];
         if (onComplete) {
             dispatch_async(dispatch_get_main_queue(), ^{ onComplete(nil, err); });
         }
@@ -75,7 +75,7 @@ static const NSTimeInterval kChunkThrottleInterval = 0.2;
     NSURL *url = [NSURL URLWithString:urlString];
     if (!url) {
         NSError *err = [NSError errorWithDomain:@"AiAPIClient" code:101
-                                        userInfo:@{NSLocalizedDescriptionKey: @"无效的 API 地址"}];
+                                        userInfo:@{NSLocalizedDescriptionKey: @"Invalid API address"}];
         if (onComplete) {
             dispatch_async(dispatch_get_main_queue(), ^{ onComplete(nil, err); });
         }
@@ -183,7 +183,7 @@ static const NSTimeInterval kChunkThrottleInterval = 0.2;
                         completion:(void (^)(NSString * _Nullable successMessage, NSError * _Nullable error))completion {
     if (!provider || provider.baseURL.length == 0 || provider.model.length == 0) {
         NSError *err = [NSError errorWithDomain:@"AiAPIClient" code:100
-                                        userInfo:@{NSLocalizedDescriptionKey: @"AI 提供商配置不完整（缺少 baseURL 或 model）"}];
+                                        userInfo:@{NSLocalizedDescriptionKey: @"The AI provider is not fully set up (missing baseURL or model)"}];
         if (completion) {
             dispatch_async(dispatch_get_main_queue(), ^{ completion(nil, err); });
         }
@@ -201,7 +201,7 @@ static const NSTimeInterval kChunkThrottleInterval = 0.2;
             if (error) {
                 completion(nil, error);
             } else {
-                completion(@"连接成功", nil);
+                completion(@"Connected", nil);
             }
         }
     }];
@@ -328,7 +328,7 @@ static const NSTimeInterval kChunkThrottleInterval = 0.2;
 
 - (NSError *)errorFromResponseBody {
     NSString *body = self.fullResponseText.length > 0 ? self.fullResponseText : @"";
-    NSString *message = [NSString stringWithFormat:@"请求失败（HTTP %ld）", (long)self.statusCode];
+    NSString *message = [NSString stringWithFormat:@"Request failed (HTTP %ld)", (long)self.statusCode];
     NSError *jsonError = nil;
     NSDictionary *json = [NSJSONSerialization JSONObjectWithData:[body dataUsingEncoding:NSUTF8StringEncoding]
                                                          options:0 error:&jsonError];
@@ -377,7 +377,7 @@ static const NSTimeInterval kChunkThrottleInterval = 0.2;
         NSError *outError = error;
         if (error.code == NSURLErrorCancelled) {
             outError = [NSError errorWithDomain:@"AiAPIClient" code:NSURLErrorCancelled
-                                       userInfo:@{NSLocalizedDescriptionKey: @"已停止生成"}];
+                                       userInfo:@{NSLocalizedDescriptionKey: @"Stopped"}];
         }
         [self flushPendingDelta];
         if (complete) {

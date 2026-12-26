@@ -78,7 +78,7 @@
 "custom_controls.error.incompatible" = "This control version (code %d) is not implemented in this launcher build.";
 "custom_controls.hint" = "Long-press anywhere on screen for more options";
 
-"init.migrateDir" = "The Amethyst data directory is now %@. All of your existing data has been moved to the new location.";
+"init.migrateDir" = "The Cherry data directory is now %@. All of your existing data has been moved to the new location.";
 
 "java.error.missing_main_class" = "%@ is missing main class attribute. If this is a mod, put it into the “mods” folder of your selected instance.";
 "java.error.missing_runtime" = "%@ requires Java %d or later to run. Please install it first and specify it in Manage Runtimes.";
@@ -92,7 +92,7 @@
 "launcher.menu.import_modpack" = "Import modpack";
 
 "launcher.wait_jit.title" = "Waiting for JIT(Just-in-time)";
-"launcher.wait_jit.message" = "Amethyst relies on JIT(Just-in-time) compilation for Java to work at maximum performance";
+"launcher.wait_jit.message" = "Cherry relies on JIT(Just-in-time) compilation for Java to work at maximum performance";
 "launcher.wait_jit_trollstore.message" = "If you still see this message, please enable URL Scheme in TrollStore.";
 
 "login.error.username.outOfRange" = "Username must be at least 3 characters and a maximum of 16 characters";
@@ -123,9 +123,9 @@
 "login.option.local" = "Local account";
 "login.option.3rdparty" = "Third-party account";
 
-"login.warn.title.legacy_device" = "The next release of Amethyst will not be compatible with this device.";
+"login.warn.title.legacy_device" = "The next release of Cherry will not be compatible with this device.";
 "login.warn.message.legacy_device" = "To run the next major release, a device capable of running iOS 14 is required.";
-"login.warn.title.legacy_ios" = "The next release of Amethyst will require a system update.";
+"login.warn.title.legacy_ios" = "The next release of Cherry will require a system update.";
 "login.warn.message.legacy_ios" = "To run the next major release, this device needs to be running iOS 14 or later.";
 "login.warn.title.limited_ram" = "This device has a limited amount of memory available.";
 "login.warn.message.limited_ram" = "We recommend leaving auto RAM enabled to prevent instability and performance issues.";
@@ -169,7 +169,7 @@
 "preference.section.general" = "General Settings";
 "preference.section.ai" = "AI Agent";
 "preference.section.video" = "Video and Audio Settings";
-"preference.section.footer.video" = "Auto renderer allows Amethyst to choose the best option based on Minecraft version. Decreasing resolution reduces GPU workload for better performance.";
+"preference.section.footer.video" = "Auto renderer allows Cherry to choose the best option based on Minecraft version. Decreasing resolution reduces GPU workload for better performance.";
 "preference.section.mobileglues" = "MobileGlues Renderer";
 "preference.section.footer.mobileglues" = "These settings take effect when the renderer is set to MobileGlues or Vulkan. The Vulkan renderer's OpenGL fallback uses MobileGlues, so config.json is read. The Auto renderer resolves to ANGLE and does not load MobileGlues, so settings do not apply. The config is written to <POJAV_HOME>/MG/config.json at game launch.";
 "preference.section.control" = "Control customization";
@@ -304,11 +304,11 @@
 "preference.title.jitstreamer_server" = "The server address of JitStreamer";
 "preference.detail.jitstreamer_server" = "This option gives custom access to JitStreamer servers for JIT addresses.";
 "preference.title.enable_altkit" = "Enable JIT using AltKit";
-"preference.detail.enable_altkit" = "When enabled, Cherry Launcher will try to connect to local AltServers to enable JIT.";
+"preference.detail.enable_altkit" = "When enabled, Cherry will try to connect to local AltServers to enable JIT.";
 "preference.title.appicon" = "Set app icon";
-"preference.detail.appicon" = "Allows you to choose between different Home Screen icons for Amethyst.";
-"preference.title.appicon-default" = "Familiar Amethyst light";
-"preference.title.appicon-dark" = "Familiar Amethyst dark";
+"preference.detail.appicon" = "Allows you to choose between different Home Screen icons for Cherry.";
+"preference.title.appicon-default" = "Familiar Cherry light";
+"preference.title.appicon-dark" = "Familiar Cherry dark";
 "preference.title.appicon-development" = "Penciled Development";
 "preference.title.hidden_sidebar" = "Hide main menu sidebar by default";
 "preference.detail.hidden_sidebar" = "Allows you to hide the sidebar on the main menu by default and when rotating.";
@@ -363,7 +363,7 @@
 "preference.title.fullscreen_airplay" = "Fullscreen AirPlay";
 "preference.detail.fullscreen_airplay" = "Allows presenting fullscreen game window on the external display rather than mirroring everything on screen.";
 "preference.title.silence_other_audio" = "Pause audio when game opens";
-"preference.detail.silence_other_audio" = "Enable to allow Amethyst to pause audio from other apps, such as Music, when launching the game.";
+"preference.detail.silence_other_audio" = "Enable to allow Cherry to pause audio from other apps, such as Music, when launching the game.";
 "preference.title.silence_with_switch" = "Disable audio with silent switch";
 "preference.detail.silence_with_switch" = "Enable to disable audio when Silent Mode is on. Headphones and external speakers are not affected.";
 "preference.title.allow_microphone" = "Allow microphone input";
@@ -660,8 +660,8 @@
 
 "提示" = "Notice";
 
-"announcement.preview_version" = "Welcome to Amethyst iOS Remastered Preview Version!";
-"announcement.latest_version" = "Welcome to Amethyst iOS Remastered! This is the latest stable version.";
+"announcement.preview_version" = "Welcome to Cherry Preview Version!";
+"announcement.latest_version" = "Welcome to Cherry! This is the latest stable version.";
 "announcement.new_version_available" = "New version available: %@";
 "announcement.download_button" = "Download Now";
 
@@ -831,7 +831,7 @@
 "preference.title.memory_limit_help" = "Memory Limit Info";
 "preference.detail.memory_limit_help" = "Learn why iOS memory limits cause modpack crashes and how to fix it (GetMoreRam)";
 "preference.title.check_update" = "Check for Updates";
-"preference.detail.check_update" = "Check GitHub Releases for the latest stable version of Amethyst iOS";
+"preference.detail.check_update" = "Check GitHub Releases for the latest stable version of Cherry";
 
 // 检查更新
 "check_update" = "Check for Updates";
@@ -952,7 +952,7 @@
 "resman.common.delete_complete_failures" = "Delete finished, %ld failed";
 
 // Mod 管理
-"resman.mods.title" = "Manage Mods";
+"resman.mods.title" = "Mods";
 "resman.mods.search_placeholder" = "Search local mods...";
 "resman.mods.import" = "Import Mods";
 "resman.mods.check_update" = "Check for Updates";
@@ -1343,10 +1343,10 @@
 "i18n_str_356" = "Tap to enter ✨";
 "i18n_str_357" = "Not Logged In";
 "i18n_str_358" = "Detection failed";
-"i18n_str_359" = "Welcome to the Amethyst iOS Remastered beta!";
-"i18n_str_360" = "Welcome to Amethyst iOS Remastered!";
+"i18n_str_359" = "Welcome to the Cherry beta!";
+"i18n_str_360" = "Welcome to Cherry!";
 "i18n_str_361" = "New version found: v%@";
-"i18n_str_362" = "Welcome to Amethyst iOS Remastered! You are up to date.";
+"i18n_str_362" = "Welcome to Cherry! You are up to date.";
 "i18n_str_363" = "Failed to switch game directory: unable to create symbolic link\n\n%@";
 "i18n_str_364" = "Java Runtime %@";
 "i18n_str_365" = "Extracting runtime";
@@ -1392,7 +1392,7 @@
 "i18n_str_413" = "JIT: Detecting...";
 "i18n_str_414" = "Execute JAR";
 "i18n_str_415" = "Please sign in to an account first to set a custom avatar";
-"i18n_str_416" = "Custom Avatar";
+"i18n_str_416" = "Avatar";
 "i18n_str_417" = "Import Image from Photo Library";
 "i18n_str_418" = "Clear Custom Avatar";
 "i18n_str_419" = "Not signed in to an account, unable to save avatar";
@@ -1948,9 +1948,9 @@
 "i18n_str_1281" = "Writing mmc-pack.json";
 "i18n_str_1282" = "Writing instance.cfg";
 "i18n_str_1283" = "Mods";
-"i18n_str_1284" = "Shader Packs";
-"i18n_str_1285" = "Resource Packs";
-"i18n_str_1286" = "Data Packs";
+"i18n_str_1284" = "Shaders";
+"i18n_str_1285" = "Resources";
+"i18n_str_1286" = "Data";
 "i18n_str_1287" = "Modpacks";
 "i18n_str_1288" = "Snapshot";
 "i18n_str_1289" = "A version profile with this name already exists. Please use a different name.";
@@ -2199,8 +2199,8 @@
 "preference.title.debug_universal_script_jit" = "preference.title.debug_universal_script_jit";
 "preference.title.debug_always_attached_jit" = "preference.title.debug_always_attached_jit";
 "preference.title.renderer.release.mg" = "preference.title.renderer.release.mg";
-"login.warn.title.ios19_jitdead" = "Amethyst is not supported on iOS 26 or later.";  // ★ [AUDIT-FIX]
-"login.warn.message.ios19_jitdead" = "Due to changes in iOS that inhibit the ability to enable JIT, Amethyst cannot work in its current state and requires heavy research to find a new path forward.\nPressing OK will close the app.";  // ★ [AUDIT-FIX]
+"login.warn.title.ios19_jitdead" = "Cherry is not supported on iOS 26 or later.";  // ★ [AUDIT-FIX]
+"login.warn.message.ios19_jitdead" = "Due to changes in iOS that inhibit the ability to enable JIT, Cherry cannot work in its current state and requires heavy research to find a new path forward.\nPressing OK will close the app.";  // ★ [AUDIT-FIX]
 "preference.group.runtime" = "Memory & Performance";
 "preference.group.java" = "Java & Launch Options";
 
@@ -2289,3 +2289,4 @@
 "terracotta_copy_log" = "Copy log";
 
 "login.error.download_needs_ownership" = "Minecraft can't be legally installed when logged in with a local account. Please switch to an online account to continue.";
+"generic_ok" = "OK";

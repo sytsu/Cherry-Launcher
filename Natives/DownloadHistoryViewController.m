@@ -89,9 +89,9 @@ static NSString * const kHistoryCellReuseIdentifier = @"DownloadHistoryCell";
     NSString *resultRaw = [entry[@"result"] isKindOfClass:[NSString class]] ? entry[@"result"] : @"success";
     NSString *resultText = [resultRaw isEqualToString:@"success"]
         // ★ [I18N-ORDER] 统一入口 localize()(不再绕过语言解析)
-        ? localize(@"download.history.result.success", @"成功")
+        ? localize(@"download.history.result.success", @"Succeeded")
         // ★ [I18N-ORDER] 统一入口 localize()(不再绕过语言解析)
-        : localize(@"download.history.result.failed", @"失败");
+        : localize(@"download.history.result.failed", @"Failed");
 
     self.detailLabel.text = [NSString stringWithFormat:@"%@ · %@ · %@",
                              typeDisplayName ?: @"--", sizeText, resultText];
@@ -167,11 +167,11 @@ static NSString * const kHistoryCellReuseIdentifier = @"DownloadHistoryCell";
     [[BackgroundManager sharedManager] makeViewControllerTransparent:self];
 
     // ★ [I18N-ORDER] 统一入口 localize()(不再绕过语言解析)
-    self.title = localize(@"download.history.title", @"下载历史");
+    self.title = localize(@"download.history.title", @"Download History");
 
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc]
         // ★ [I18N-ORDER] 统一入口 localize()(不再绕过语言解析)
-        initWithTitle:localize(@"download.history.clear", @"清空")
+        initWithTitle:localize(@"download.history.clear", @"Clear")
         style:UIBarButtonItemStylePlain
         target:self
         action:@selector(clearTapped:)];
@@ -207,7 +207,7 @@ static NSString * const kHistoryCellReuseIdentifier = @"DownloadHistoryCell";
     self.emptyLabel.textAlignment = NSTextAlignmentCenter;
     self.emptyLabel.numberOfLines = 0;
     // ★ [I18N-ORDER] 统一入口 localize()(不再绕过语言解析)
-    self.emptyLabel.text = localize(@"download.history.empty", @"暂无下载历史");
+    self.emptyLabel.text = localize(@"download.history.empty", @"No downloads yet");
 
     // 用 tableHeaderView 承载居中空态，避免遮挡导航栏
     UIView *header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, 1, 240)];
@@ -227,13 +227,13 @@ static NSString * const kHistoryCellReuseIdentifier = @"DownloadHistoryCell";
 
     UIAlertController *alert = [UIAlertController
         // ★ [I18N-ORDER] 统一入口 localize()(不再绕过语言解析)
-        alertControllerWithTitle:localize(@"download.history.title", @"下载历史")
+        alertControllerWithTitle:localize(@"download.history.title", @"Download History")
                          // ★ [I18N-ORDER] 统一入口 localize()(不再绕过语言解析)
-                         message:localize(@"download.history.clear_confirm", @"确定清空全部下载历史？此操作不可恢复。")
+                         message:localize(@"download.history.clear_confirm", @"Clear all download history? This can't be undone.")
                   preferredStyle:UIAlertControllerStyleAlert];
     [alert addAction:[UIAlertAction
         // ★ [I18N-ORDER] 统一入口 localize()(不再绕过语言解析)
-        actionWithTitle:localize(@"download.history.clear", @"清空")
+        actionWithTitle:localize(@"download.history.clear", @"Clear")
                   style:UIAlertActionStyleDestructive
                 handler:^(UIAlertAction *action) {
         [[DownloadHistoryStore sharedStore] clearAll];
@@ -241,7 +241,7 @@ static NSString * const kHistoryCellReuseIdentifier = @"DownloadHistoryCell";
     }]];
     [alert addAction:[UIAlertAction
         // ★ [I18N-ORDER] 统一入口 localize()(不再绕过语言解析)
-        actionWithTitle:localize(@"download.history.cancel", @"取消")
+        actionWithTitle:localize(@"download.history.cancel", @"Cancel")
                   style:UIAlertActionStyleCancel
                 handler:nil]];
     [self presentViewController:alert animated:YES completion:nil];

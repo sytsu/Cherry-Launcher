@@ -30,24 +30,24 @@
 
 - (NSString *)summary {
     if ([self.internalName isEqualToString:@"read_crash_report"]) {
-        return @"读取最新一份崩溃报告（crash-report 目录中修改时间最新的 .txt 文件）。"
-               "\n参数：instance（string，可选，实例/游戏目录名，缺省当前选中实例）。"
-               "\n说明：优先读取 logs/crash-reports/ 目录，其次回退到 crash-reports/ 目录，返回最新 .txt 的内容，截断为末尾 6000 字符。"
-               "\n边界：目录或文件不存在时返回「未找到崩溃报告」。";
+        return @"Read the latest crash report (the newest .txt file in the crash report folder). "
+               "\nParameters: instance (string, optional, instance or game directory name, defaults to the selected instance). "
+               "\nNotes: looks in logs/crash-reports/ first, then crash-reports/. Returns the last 6000 characters of the newest .txt file. "
+               "\nLimits: returns \"No crash report found\" if the folder or file doesn't exist.";
     }
     if ([self.internalName isEqualToString:@"read_logs"]) {
-        return @"一次并行读取多份日志（排查问题首选工具）。"
-               "\n参数：logs（array，可选，元素：latest.log=游戏日志 / latestlog.txt=启动器日志 / latestlog.old.txt=上次启动器日志 / crash-report=最新崩溃报告）、"
-               "all（boolean，可选，true 时读取全部上述日志）、instance（string，可选，实例名，缺省当前选中实例）。"
-               "\n重要：启动器日志 latestlog.txt 通常已包含游戏日志（stdout/stderr 重定向），排查时优先读取它。"
-               "\n返回 JSON 数组：{key, path, size, lastModified, content（各自截断末尾 4000 字符）}；不存在的文件标注缺失。";
+        return @"Read several logs at once (the best tool for troubleshooting). "
+               "\nParameters: logs (array, optional, items: latest.log=game log / latestlog.txt=launcher log / latestlog.old.txt=previous launcher log / crash-report=latest crash report), "
+               "all (boolean, optional, true reads all of them), instance (string, optional, instance name, defaults to the selected instance). "
+               "\nImportant: the launcher log latestlog.txt usually includes the game log too (stdout/stderr are redirected), so read it first. "
+               "\nReturns a JSON array: {key, path, size, lastModified, content (last 4000 characters of each)}; missing files are marked.";
     }
     // read_latest_log
-    return @"读取实例的最近启动日志（logs/latest.log）。"
-           "\n参数：instance（string，可选，实例/游戏目录名，缺省当前选中实例）。"
-           "\n说明：返回日志末尾 4000 字符（过长时起始部分被截断并注明）。文件不存在时返回「未找到日志」。"
-           "\n提示：启动器级日志（POJAV_HOME/latestlog.txt，含游戏日志）请改用 read_logs。"
-           "\n边界：仅读取 .log 文件，绝不读取其它类型文件。";
+    return @"Read an instance's latest game log (logs/latest.log). "
+           "\nParameters: instance (string, optional, instance or game directory name, defaults to the selected instance). "
+           "\nNotes: returns the last 4000 characters (says so if the start was cut). Returns \"No log found\" if the file doesn't exist. "
+           "\nTip: for the launcher log (POJAV_HOME/latestlog.txt, includes the game log), use read_logs. "
+           "\nLimits: only reads .log files, never other types.";
 }
 
 #pragma mark - 路径
@@ -121,7 +121,7 @@
 
     if ([self.internalName isEqualToString:@"read_crash_report"]) {
         NSString *content = [self latestCrashReportInGameRoot:gameRoot];
-        completion(content ?: @"未找到崩溃报告", nil);
+        completion(content ?: @"No crash report found", nil);
         return;
     }
     if ([self.internalName isEqualToString:@"read_logs"]) {
@@ -133,23 +133,23 @@
         NSFileManager *fm = [NSFileManager defaultManager];
         BOOL isDir = NO;
         if (![fm fileExistsAtPath:logPath isDirectory:&isDir] || isDir) {
-            completion(@"未找到日志", nil);
+            completion(@"No log found", nil);
             return;
         }
         NSString *content = [AiLogReader contentAtPath:logPath];
         if (!content) {
-            completion(@"读取日志失败", nil);
+            completion(@"Failed to read the log", nil);
             return;
         }
         NSString *result = [self truncatedContent:content
                                           maxChars:4000
-                                            header:@"（日志过长已截断，显示末尾 4000 字符）\n"];
+                                            header:@"(Log too long, showing the last 4000 characters)\n"];
         completion(result, nil);
         return;
     }
 
     NSError *err = [NSError errorWithDomain:@"AiTool" code:404
-                                   userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"未知工具 %@", self.internalName]}];
+                                   userInfo:@{NSLocalizedDescriptionKey: [NSString stringWithFormat:@"Unknown tool %@", self.internalName]}];
     completion(nil, err);
 }
 
@@ -227,8 +227,8 @@
             NSString *content = [AiLogReader contentAtPath:path];
             NSString *truncated = content
                 ? [self truncatedContent:content maxChars:4000
-                                  header:@"（过长已截断，显示末尾 4000 字符）\n"]
-                : @"（读取失败）";
+                                  header:@"(Too long, showing the last 4000 characters)\n"]
+                : @"(Failed to read)";
             NSDate *mtime = attrs[NSFileModificationDate];
             @synchronized (entries) {
                 [entries addObject:@{
@@ -259,7 +259,7 @@
                                                     options:NSJSONWritingPrettyPrinted
                                                       error:&jsonError];
         if (!data || jsonError) {
-            completion([NSString stringWithFormat:@"读取了 %lu 份日志（序列化失败）", (unsigned long)sorted.count], nil);
+            completion([NSString stringWithFormat:@"Read %lu logs (failed to serialize)", (unsigned long)sorted.count], nil);
             return;
         }
         completion([[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding], nil);
@@ -304,7 +304,7 @@
     NSString *content = [AiLogReader contentAtPath:bestPath];
     if (!content) return nil;
 
-    return [self truncatedContent:content maxChars:6000 header:@"（崩溃报告过长已截断，显示末尾 6000 字符）\n"];
+    return [self truncatedContent:content maxChars:6000 header:@"(Crash report too long, showing the last 6000 characters)\n"];
 }
 
 @end

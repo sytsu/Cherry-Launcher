@@ -41,14 +41,14 @@ extern UIWindow *mainWindow;
                     NSLog(@"[SceneDelegate] Failed to update geometry: %@", error);
                 }];
             } else {
-                NSLog(@"★ [GAME-LANDSCAPE] legacy path: UIWindowSceneGeometryPreferencesIOS 缺失 ⇒ 跳过初始 geometry 请求");
+                NSLog(@"★ [GAME-LANDSCAPE] legacy path: UIWindowSceneGeometryPreferencesIOS missing => skipping the initial geometry request");
             }
         } else {
-            NSLog(@"★ [GAME-LANDSCAPE] legacy path: 场景不支持 requestGeometryUpdateWithPreferences: ⇒ 跳过初始 geometry 请求");
+            NSLog(@"★ [GAME-LANDSCAPE] legacy path: the scene doesn't support requestGeometryUpdateWithPreferences: => skipping the initial geometry request");
         }
     } else if ([UIViewController respondsToSelector:NSSelectorFromString(@"attemptRotationToDeviceOrientation")]) {
         [UIViewController attemptRotationToDeviceOrientation];
-        NSLog(@"★ [GAME-LANDSCAPE] legacy path: iOS<16 ⇒ 初始方向走 attemptRotationToDeviceOrientation");
+        NSLog(@"★ [GAME-LANDSCAPE] legacy path: iOS<16 => the initial orientation uses attemptRotationToDeviceOrientation");
     }
     
     self.window = [[UIWindow alloc] initWithWindowScene:windowScene];
@@ -151,9 +151,9 @@ extern UIWindow *mainWindow;
     // 语言已切换的确认提示（用新语言显示），明确告诉用户"已经真的换了"。
     dispatch_async(dispatch_get_main_queue(), ^{
         UIAlertController *alert = [UIAlertController
-            alertControllerWithTitle:localize(@"preference.lang.switched.title", @"语言已切换")
+            alertControllerWithTitle:localize(@"preference.lang.switched.title", @"Language Changed")
                              message:localize(@"preference.lang.switched.message",
-                                 @"界面已按所选语言重新加载。")
+                                 @"The app was reloaded in the language you chose.")
                       preferredStyle:UIAlertControllerStyleAlert];
         [alert addAction:[UIAlertAction actionWithTitle:localize(@"OK", nil)
                                                   style:UIAlertActionStyleDefault
@@ -224,7 +224,7 @@ extern UIWindow *mainWindow;
     UIViewController *presenter = self.window.rootViewController;
     while (presenter.presentedViewController) presenter = presenter.presentedViewController;
     if (!presenter) {
-        NSLog(@"★ [VI-FLOW] 向导：无可用 presenter，本次跳过");
+        NSLog(@"★ [VI-FLOW] Guide: no presenter available, skipping it this time");
         return;
     }
 
@@ -232,7 +232,7 @@ extern UIWindow *mainWindow;
     UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:vc];
     nav.modalPresentationStyle = UIModalPresentationFormSheet;
     [presenter presentViewController:nav animated:YES completion:nil];
-    NSLog(@"★ [VI-FLOW] 向导已弹出（只写设置、不搬文件；可跳过；可选「以后不再提示」）");
+    NSLog(@"★ [VI-FLOW] Guide shown (only changes settings, moves no files; can be skipped or turned off)");
 }
 
 - (void)applyUITheme:(NSNotification *)notification {

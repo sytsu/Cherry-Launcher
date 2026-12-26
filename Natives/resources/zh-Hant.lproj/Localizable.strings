@@ -78,7 +78,7 @@
 "custom_controls.error.incompatible" = "此控制版本（號碼 %d）在這個啟動器構建中沒有實現。";
 "custom_controls.hint" = "長按螢幕上的任何位置以顯示更多選項";
 
-"init.migrateDir" = "Amethyst數據資料夾現為%@。你的所有已有資料已被移動到新位置。";
+"init.migrateDir" = "Cherry數據資料夾現為%@。你的所有已有資料已被移動到新位置。";
 
 "java.error.missing_main_class" = "%@ 缺少 main class 属性。如果这是一个 mod，请将其放入所选实例的 “mods” 文件夹。";
 "java.error.missing_runtime" = "%@ 需要 Java %d 或更高版本才能运行。请先安装并在 管理运行时 中指定。";
@@ -92,7 +92,7 @@
 "launcher.menu.import_modpack" = "导入整合包";
 
 "launcher.wait_jit.title" = "正在等待JIT";
-"launcher.wait_jit.message" = "Amethyst依賴即時編譯令Java以最大性能執行。";
+"launcher.wait_jit.message" = "Cherry依賴即時編譯令Java以最大性能執行。";
 "launcher.wait_jit_trollstore.message" = "如果仍然看到此消息，请在 TrollStore 中启用 URL Scheme。";
 
 "login.error.username.outOfRange" = "用戶名必須是在3至16個字元之間。";
@@ -123,9 +123,9 @@
 "login.option.local" = "本地帳戶";
 "login.option.3rdparty" = "第三方账户";
 
-"login.warn.title.legacy_device" = "Amethyst 的下一个版本将与此设备不兼容。";
+"login.warn.title.legacy_device" = "Cherry 的下一个版本将与此设备不兼容。";
 "login.warn.message.legacy_device" = "运行下一个主要版本，需要一台能够运行 iOS 14 的设备。";
-"login.warn.title.legacy_ios" = "Amethyst 的下一个版本将需要系统更新。";
+"login.warn.title.legacy_ios" = "Cherry 的下一个版本将需要系统更新。";
 "login.warn.message.legacy_ios" = "运行下一个主要版本，需要一台能够运行 iOS 14 或更高版本的设备。";
 "login.warn.title.limited_ram" = "该设备的可用内存有限。";
 "login.warn.message.limited_ram" = "我们建议启用自动分配内存大小，以防止不稳定和性能问题。";
@@ -169,7 +169,7 @@
 "preference.section.general" = "一般設定";
 "preference.section.ai" = "AI 助手";
 "preference.section.video" = "動畫設定";
-"preference.section.footer.video" = "自动渲染器允许 Amethyst 选择基于 Minecraft 版本的最佳选项。减少分辨率降低 GPU 工作量以提高性能。";
+"preference.section.footer.video" = "自动渲染器允许 Cherry 选择基于 Minecraft 版本的最佳选项。减少分辨率降低 GPU 工作量以提高性能。";
 "preference.section.mobileglues" = "MobileGlues 渲染器";
 "preference.section.footer.mobileglues" = "这些设置在渲染器选择为 MobileGlues 或 Vulkan 时生效。Vulkan 渲染器的 OpenGL 回退使用 MobileGlues（对齐 Ynnyny 仓库），config.json 会被读取。Auto 渲染器会被解析为 ANGLE，不会加载 MobileGlues，设置不生效。配置将在游戏启动时写入 <POJAV_HOME>/MG/config.json。";
 "preference.section.control" = "自定控制鍵";
@@ -219,11 +219,11 @@
 "preference.title.jitstreamer_server" = "JitStreamer伺服器地址";
 "preference.detail.jitstreamer_server" = "這個選項允許你設定一個自定義JitStreamer IP地址，例如一個自托管的伺服器。如果你使用預設的JitStreamer伺服器，你可以忽略這個選項。";
 "preference.title.enable_altkit" = "使用 AltKit 启用 JIT";
-"preference.detail.enable_altkit" = "启用时，Amethyst 将尝试连接到本地 AltServers 以启用 JIT。";
+"preference.detail.enable_altkit" = "启用时，Cherry 将尝试连接到本地 AltServers 以启用 JIT。";
 "preference.title.appicon" = "設定應用程式圖示";
-"preference.detail.appicon" = "讓你能選擇Amethyst在主畫面上的圖示。";
-"preference.title.appicon-default" = "熟悉的明亮Amethyst";
-"preference.title.appicon-dark" = "熟悉的暗黑Amethyst";
+"preference.detail.appicon" = "讓你能選擇Cherry在主畫面上的圖示。";
+"preference.title.appicon-default" = "熟悉的明亮Cherry";
+"preference.title.appicon-dark" = "熟悉的暗黑Cherry";
 "preference.title.appicon-development" = "已封装开发";
 "preference.title.hidden_sidebar" = "預設隱藏主選單的側邊欄";
 "preference.detail.hidden_sidebar" = "允许您在 iOS 14 及更高版本中默认或旋转中隐藏主菜单上的侧边栏。";
@@ -273,7 +273,7 @@
 "preference.title.fullscreen_airplay" = "全螢幕隔空投放";
 "preference.detail.fullscreen_airplay" = "允許在外部顯示器上展示全螢幕遊戲畫面，而不是影射螢幕上的內容。";
 "preference.title.silence_other_audio" = "游戏打开时暂停音频";
-"preference.detail.silence_other_audio" = "启用后将允许 Amethyst 在启动游戏时暂停其他应用的音频。";
+"preference.detail.silence_other_audio" = "启用后将允许 Cherry 在启动游戏时暂停其他应用的音频。";
 "preference.title.silence_with_switch" = "使用静音开关禁用音频";
 "preference.detail.silence_with_switch" = "启用时，可以使用静音模式禁用音频，耳机和外部扬声器不受此影响。";
 "preference.title.allow_microphone" = "允许麦克风输入";
@@ -567,8 +567,8 @@
 
 "提示" = "提示";
 
-"announcement.preview_version" = "欢迎使用Amethyst iOS Remastered测试版！";
-"announcement.latest_version" = "欢迎使用Amethyst iOS Remastered！当前已是最新正式版。";
+"announcement.preview_version" = "欢迎使用Cherry测试版！";
+"announcement.latest_version" = "欢迎使用Cherry！当前已是最新正式版。";
 "announcement.new_version_available" = "发现新版本：%@";
 "announcement.download_button" = "前往下载";
 
@@ -1250,10 +1250,10 @@
 "i18n_str_356" = "点击进入 ✨";
 "i18n_str_357" = "未登录";
 "i18n_str_358" = "检测失败";
-"i18n_str_359" = "欢迎使用 Amethyst iOS Remastered 测试版！";
-"i18n_str_360" = "欢迎使用 Amethyst iOS Remastered！";
+"i18n_str_359" = "欢迎使用 Cherry 测试版！";
+"i18n_str_360" = "欢迎使用 Cherry！";
 "i18n_str_361" = "发现新版本：v%@";
-"i18n_str_362" = "欢迎使用 Amethyst iOS Remastered！当前已是最新版本。";
+"i18n_str_362" = "欢迎使用 Cherry！当前已是最新版本。";
 "i18n_str_363" = "切换游戏目录失败：无法创建符号链接\n\n%@";
 "i18n_str_364" = "Java 运行时 %@";
 "i18n_str_365" = "正在解压运行时";
@@ -2106,11 +2106,11 @@
 "preference.title.debug_always_attached_jit" = "Keep attached to StikDebug";
 "preference.title.renderer.debug.mithril" = "Mithril (1.17+) - OpenGL 3.3 Core via Vulkan/Metal, EXPERIMENTAL";
 "preference.title.renderer.release.mg" = "MobileGlues";
-"login.warn.title.ios19_jitdead" = "Amethyst is not supported on iOS 26 or later.";
+"login.warn.title.ios19_jitdead" = "Cherry is not supported on iOS 26 or later.";
 "preference.title.renderer.debug.sfpew" = "SFPEW (<=1.16.x) - fixed-function emulation, backend defaults to MobileGlues, EXPERIMENTAL";
 "preference.title.renderer.debug.mobilegl" = "MobileGL Vulkan (1.17+) - OpenGL 3.3 Core, EXPERIMENTAL";
 "preference.title.renderer.debug.mobilegl_gles" = "MobileGL GLES (1.17+) - OpenGL 3.3 Core via OpenGL ES, EXPERIMENTAL";
-"login.warn.message.ios19_jitdead" = "Due to changes in iOS that inhibit the ability to enable JIT, Amethyst cannot work in its current state and requires heavy research to find a new path forward.\nPressing OK will close the app.";  // ★ [AUDIT-FIX]
+"login.warn.message.ios19_jitdead" = "Due to changes in iOS that inhibit the ability to enable JIT, Cherry cannot work in its current state and requires heavy research to find a new path forward.\nPressing OK will close the app.";  // ★ [AUDIT-FIX]
 "preference.title.renderer.debug.metal" = "Metal (metallum)";
 /* ★ [STALE-TITLE] 补齐上一轮新增的分组标题键：此前仅 en/zh-Hans 有 ⇒ 本语言回退英文，与其它分组标题(中文)不一致 */
 "preference.group.runtime" = "内存与性能";
